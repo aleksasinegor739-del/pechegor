@@ -8,33 +8,32 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#18251d;color:#fff0d3;font-family:Arial;touch-action:none}
-#game{position:fixed;inset:0}
-canvas{display:block}
-.hud{position:fixed;inset:0;padding:12px;pointer-events:none}
+#game{position:fixed;inset:0;z-index:0}
+canvas{display:block;touch-action:none}
+.hud{position:fixed;inset:0;padding:12px;pointer-events:none;z-index:10}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .panel{background:#17241de8;border:1px solid #87916a;border-radius:13px;padding:10px;backdrop-filter:blur(9px);box-shadow:0 5px 20px #0006;pointer-events:auto}
 .title{font-size:19px;color:#e9c47d;font-weight:bold}
 .stats{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
 .stats b{color:#f3cb77}
-.topButtons{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-button{background:#65794b;color:white;border:1px solid #b9c68a;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;margin-top:5px}
+.topButtons{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;position:relative;z-index:15;pointer-events:auto}
+button{background:#65794b;color:white;border:1px solid #b9c68a;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;margin-top:5px;pointer-events:auto;touch-action:manipulation}
 button:disabled{opacity:.4}
 .bottom{position:absolute;bottom:14px;left:14px;max-width:310px;transition:.2s}
 .bottom.collapsed{transform:translateX(-120%);opacity:0;pointer-events:none}
-#taskToggle{position:absolute;left:14px;bottom:14px;display:none;pointer-events:auto}
-#shopPanel{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 25px));max-height:85vh;overflow:auto}
+#taskToggle{position:fixed;left:14px;bottom:14px;display:none;pointer-events:auto;z-index:25}
+#shopPanel{display:none;position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 25px));max-height:85vh;overflow:auto}
 #shopPanel h3{color:#e9c47d;margin:0 0 10px}
 .shopItem{border-top:1px solid #71805c;padding:9px 0}
 .shopItem p{font-size:13px;margin:4px 0}
 .shopItem button{width:100%}
 #shopClose{float:right}
 #mobileControls{display:none}
-#joystick{position:fixed;left:22px;bottom:25px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;touch-action:none}
-#stick{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#e6d3a6;box-shadow:0 2px 10px #0008}
-#interact{position:fixed;right:22px;bottom:35px;width:88px;height:88px;border-radius:50%;font-size:13px}
-#cameraTouch{position:fixed;right:0;top:100px;width:48%;height:calc(100% - 230px);touch-action:none;pointer-events:auto;z-index:1}
-#interact,#joystick{z-index:3}
-#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#17241df2;padding:12px 18px;border:1px solid #d4bd7b;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:30;text-align:center;max-width:90%}
+#joystick{position:fixed;left:22px;bottom:25px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;touch-action:none;z-index:12}
+#stick{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#e6d3a6;box-shadow:0 2px 10px #0008;pointer-events:none}
+#interact{position:fixed;right:22px;bottom:35px;width:88px;height:88px;border-radius:50%;font-size:13px;z-index:15}
+#cameraTouch{display:none}
+#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#17241df2;padding:12px 18px;border:1px solid #d4bd7b;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:40;text-align:center;max-width:90%}
 #toast.show{opacity:1}
 #prompt{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);background:#17241df0;padding:9px 14px;border:1px solid #b9c68a;border-radius:10px;display:none;pointer-events:none;z-index:5;text-align:center}
 @media(pointer:coarse),(max-width:700px){
@@ -60,7 +59,7 @@ button:disabled{opacity:.4}
    <div class="title">🐦‍⬛ Чумной доктор</div>
    <small>Алхимия деревни</small>
   </div>
-  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto">
    <div class="panel stats">
     <span>🪙 <b id="coins">0</b></span>
     <span>🌿 <b id="herbs">0</b></span>
@@ -93,7 +92,6 @@ button:disabled{opacity:.4}
 <div id="mobileControls">
  <div id="joystick"><div id="stick"></div></div>
  <button id="interact">ДЕЙСТВИЕ</button>
- <div id="cameraTouch"></div>
 </div>
 <div id="prompt"></div>
 <div id="toast"></div>
@@ -105,7 +103,6 @@ button:disabled{opacity:.4}
 <script type="module">
 import * as THREE from 'three';
 
-/* НАСТРОЙКА РЕНДЕРА */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9ca990);
 scene.fog=new THREE.FogExp2(0x9ca990,.005);
@@ -167,7 +164,6 @@ const M={
  darkWood:mat(0x392c23),stone:mat(0x77786b),gold:mat(0xb99a5c,.4,.35)
 };
 
-/* ЗЕМЛЯ */
 const ground=addMesh(new THREE.PlaneGeometry(190,190),M.grass);
 ground.rotation.x=-Math.PI/2;
 ground.castShadow=false;
@@ -185,11 +181,8 @@ makePath(0,12,48,3);
 makePath(-18,0,3,35);
 makePath(18,0,3,35);
 
-/* ДЕРЕВЬЯ */
 const obstacles=[];
-function addObstacle(x,z,r){
- obstacles.push({x,z,r});
-}
+function addObstacle(x,z,r){obstacles.push({x,z,r});}
 function tree(x,z,s=1){
  const g=new THREE.Group();
  g.position.set(x,0,z);
@@ -203,19 +196,15 @@ function tree(x,z,s=1){
  addObstacle(x,z,1.0*s);
 }
 for(let i=0;i<145;i++){
- const a=i*2.399;
- const r=25+(i%11)*3.1;
- const x=Math.cos(a)*r,z=Math.sin(a)*r;
- tree(x,z,.8+(i%4)*.12);
+ const a=i*2.399,r=25+(i%11)*3.1;
+ tree(Math.cos(a)*r,Math.sin(a)*r,.8+(i%4)*.12);
 }
 
-/* КУСТЫ И КАМНИ */
 for(let i=0;i<90;i++){
  const x=Math.sin(i*12.7)*(18+(i%5)*5);
  const z=Math.cos(i*8.2)*(18+(i%7)*4);
  if(Math.abs(x)<9&&Math.abs(z)<12)continue;
- const rock=sphere(scene,x,.24,z,.48,.3,.4,mat(0x77796d));
- rock.rotation.y=i;
+ sphere(scene,x,.24,z,.48,.3,.4,mat(0x77796d)).rotation.y=i;
  if(i%3===0)addObstacle(x,z,.45);
 }
 for(let i=0;i<75;i++){
@@ -224,7 +213,6 @@ for(let i=0;i<75;i++){
  sphere(scene,x,.3,z,.5,.4,.5,mat(0x45643b));
 }
 
-/* ДОМА */
 function house(x,z,v=0){
  const g=new THREE.Group();
  g.position.set(x,0,z);
@@ -248,7 +236,6 @@ house(-12,-9,0);house(12,-10,1);house(13,10,2);
 house(-13,12,3);house(-25,-4,1);house(26,3,2);
 house(0,-23,3);house(0,25,0);
 
-/* ЗАБОРЫ */
 function fence(x,z,len){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  for(let i=0;i<=len/2;i++){
@@ -260,7 +247,6 @@ function fence(x,z,len){
 }
 fence(-18,3,15);fence(19,-1,15);
 
-/* ПЕРСОНАЖИ */
 function person(doctor=false){
  const root=new THREE.Group();
  const clothes=mat(doctor?0x202a26:0x78604a);
@@ -268,11 +254,9 @@ function person(doctor=false){
  const boots=mat(0x30271f);
  const head=new THREE.Group();
  root.add(head);
-
  cyl(root,0,1.05,0,.37,.48,1.05,clothes);
  const coat=addMesh(new THREE.CylinderGeometry(.65,.48,.65,12),clothes,root,0,.55,0);
  coat.scale.z=.85;
-
  const arms=[],legs=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();
@@ -281,7 +265,6 @@ function person(doctor=false){
   cyl(arm,0,-.25,0,.13,.16,.55,clothes);
   sphere(arm,0,-.57,0,.13,.14,.13,skin);
   arms.push(arm);
-
   const leg=new THREE.Group();
   leg.position.set(side*.2,.35,0);
   root.add(leg);
@@ -325,7 +308,6 @@ function villager(x,z,i){
 villager(7,1,0);villager(10,4,1);villager(6,7,2);
 villager(-9,-5,3);villager(15,-7,4);villager(-17,9,5);
 
-/* СТАНЦИЯ */
 function workbenchAt(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  for(const sx of [-.8,.8])for(const sz of [-.5,.5])
@@ -346,7 +328,6 @@ function workbenchAt(x,z){
 }
 const workbench=workbenchAt(-5,1);
 
-/* КОТЁЛ */
 const cauldron=new THREE.Group();
 cauldron.position.set(0,0,-4);scene.add(cauldron);
 cyl(cauldron,0,.72,0,.72,.88,1.1,mat(0x303a37,.35,.5),20);
@@ -356,7 +337,6 @@ liquid.rotation.x=-Math.PI/2;
 for(let i=0;i<3;i++)box(cauldron,Math.cos(i*2.1)*.65,.35,Math.sin(i*2.1)*.65,.16,.65,.16,M.darkWood);
 cauldron.userData.name='Котёл';
 
-/* ТРАВЫ */
 const herbs=[];
 function createHerb(x,z,type=0){
  const g=new THREE.Group();g.position.set(x,0,z);
@@ -378,7 +358,6 @@ for(let i=0;i<75;i++){
  createHerb(x,z,i%4);
 }
 
-/* ФОНАРИ */
 function lantern(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,1.8,0,.1,2,.1,M.darkWood);
@@ -389,23 +368,105 @@ function lantern(x,z){
 }
 lantern(-7,3);lantern(3,-5);lantern(9,0);lantern(-15,4);
 
-/* ИГРОВАЯ ЭКОНОМИКА */
+/* СОСТОЯНИЕ ИГРЫ */
 const state={coins:0,herbs:0,processed:0,potions:0,helper:false,auto:false,speed:false,sold:0};
+let tasksVisible=true;
+let yaw=0,pitch=.38;
+
+/* СОХРАНЕНИЕ */
+const SAVE_KEY='plagueDoctorSave_v2';
+
+function saveProgress(){
+ try{
+  const data={
+   state:{...state},
+   player:{
+    x:player.position.x,
+    z:player.position.z,
+    rotation:player.rotation.y
+   },
+   yaw,pitch,tasksVisible,
+   takenHerbs:herbs.map(h=>h.userData.taken)
+  };
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ }catch(e){
+  console.warn('Ошибка сохранения:',e);
+ }
+}
+
+function loadProgress(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return false;
+  const data=JSON.parse(raw);
+
+  if(data.state){
+   for(const key of Object.keys(state)){
+    if(typeof data.state[key]===typeof state[key]){
+     state[key]=data.state[key];
+    }
+   }
+  }
+
+  if(data.player){
+   const x=Number(data.player.x);
+   const z=Number(data.player.z);
+   if(Number.isFinite(x)&&Number.isFinite(z)){
+    player.position.set(
+     THREE.MathUtils.clamp(x,-82,82),
+     0,
+     THREE.MathUtils.clamp(z,-82,82)
+    );
+   }
+   if(Number.isFinite(data.player.rotation)){
+    player.rotation.y=data.player.rotation;
+   }
+  }
+
+  if(Number.isFinite(data.yaw))yaw=data.yaw;
+  if(Number.isFinite(data.pitch))pitch=THREE.MathUtils.clamp(data.pitch,-.05,.9);
+
+  if(Array.isArray(data.takenHerbs)){
+   data.takenHerbs.forEach((taken,i)=>{
+    if(herbs[i]){
+     herbs[i].userData.taken=!!taken;
+     herbs[i].visible=!taken;
+    }
+   });
+  }
+
+  if(typeof data.tasksVisible==='boolean'){
+   tasksVisible=data.tasksVisible;
+  }
+  return true;
+ }catch(e){
+  console.warn('Ошибка загрузки сохранения:',e);
+  return false;
+ }
+}
+
 function updateTask(){
  let title,desc;
  if(state.herbs+state.processed+state.potions+state.sold<3){
-  title='Задание 1: Сбор трав';desc='Найди в лесу и собери 3 целебные травы.';
+  title='Задание 1: Сбор трав';
+  desc='Найди в лесу и собери 3 целебные травы.';
  }else if(state.processed<2&&state.sold<2){
-  title='Задание 2: Алхимия';desc='Отнеси травы к столу и обработай 2 штуки.';
+  title='Задание 2: Алхимия';
+  desc='Отнеси травы к столу и обработай 2 штуки.';
  }else if(state.potions<1&&state.sold<2){
-  title='Задание 3: Первое зелье';desc='Приготовь зелье в большом котле.';
+  title='Задание 3: Первое зелье';
+  desc='Приготовь зелье в большом котле.';
  }else if(state.sold<3){
-  title='Задание 4: Помощь жителям';desc='Продай 3 зелья жителям деревни.';
+  title='Задание 4: Помощь жителям';
+  desc='Продай 3 зелья жителям деревни.';
  }else{
-  title='Задание выполнено!';desc='Ты стал мастером алхимии. Продолжай развивать деревню!';
+  title='Задание выполнено!';
+  desc='Ты стал мастером алхимии. Продолжай развивать деревню!';
  }
- $('task').textContent=title;$('description').textContent=desc;
+ $('task').textContent=title;
+ $('description').textContent=desc;
 }
+
 function updateUI(){
  ['coins','herbs','processed','potions'].forEach(k=>$(k).textContent=state[k]);
  $('helperButton').disabled=state.coins<30||state.helper;
@@ -413,43 +474,75 @@ function updateUI(){
  $('speedButton').disabled=state.coins<45||state.speed;
  updateTask();
 }
+
 let toastTimer;
 function toast(message){
- $('toast').textContent=message;$('toast').classList.add('show');
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);
 }
 
 /* МАГАЗИН */
-$('shopButton').onclick=()=>$('shopPanel').style.display='block';
-$('shopClose').onclick=()=>$('shopPanel').style.display='none';
-$('helperButton').onclick=()=>{
- if(state.coins>=30&&!state.helper){state.coins-=30;state.helper=true;toast('Помощник нанят!');updateUI();}
-};
-$('autoButton').onclick=()=>{
- if(state.coins>=60&&!state.auto){state.coins-=60;state.auto=true;toast('Автосбор включён!');updateUI();}
-};
-$('speedButton').onclick=()=>{
- if(state.coins>=45&&!state.speed){state.coins-=45;state.speed=true;toast('Ботинки куплены!');updateUI();}
-};
+function openShop(){
+ $('shopPanel').style.display='block';
+}
+function closeShop(){
+ $('shopPanel').style.display='none';
+ saveProgress();
+}
+$('shopButton').addEventListener('click',openShop);
+$('shopClose').addEventListener('click',closeShop);
+
+$('helperButton').addEventListener('click',()=>{
+ if(state.coins>=30&&!state.helper){
+  state.coins-=30;
+  state.helper=true;
+  toast('Помощник нанят!');
+  updateUI();
+  saveProgress();
+ }
+});
+$('autoButton').addEventListener('click',()=>{
+ if(state.coins>=60&&!state.auto){
+  state.coins-=60;
+  state.auto=true;
+  toast('Автосбор включён!');
+  updateUI();
+  saveProgress();
+ }
+});
+$('speedButton').addEventListener('click',()=>{
+ if(state.coins>=45&&!state.speed){
+  state.coins-=45;
+  state.speed=true;
+  toast('Ботинки куплены!');
+  updateUI();
+  saveProgress();
+ }
+});
+
 setInterval(()=>{
- if(state.helper)state.herbs++;
- if(state.auto)state.herbs++;
- updateUI();
+ let changed=false;
+ if(state.helper){state.herbs++;changed=true;}
+ if(state.auto){state.herbs++;changed=true;}
+ if(changed){
+  updateUI();
+  saveProgress();
+ }
 },5000);
 
 /* ЗАДАНИЯ */
-let tasksVisible=true;
 function toggleTasks(){
  tasksVisible=!tasksVisible;
  $('taskPanel').classList.toggle('collapsed',!tasksVisible);
  $('taskToggle').style.display=tasksVisible?'none':'block';
  $('taskButton').textContent=tasksVisible?'📜 Задания':'📜 Показать';
+ saveProgress();
 }
-$('taskButton').onclick=toggleTasks;
-$('taskToggle').onclick=toggleTasks;
+$('taskButton').addEventListener('click',toggleTasks);
+$('taskToggle').addEventListener('click',toggleTasks);
 
-/* СТОЛКНОВЕНИЯ */
 function blocked(x,z){
  const radius=.48;
  for(const o of obstacles){
@@ -457,31 +550,49 @@ function blocked(x,z){
   const min=radius+o.r;
   if(dx*dx+dz*dz<min*min)return true;
  }
- // Не позволяем заходить за пределы мира
  return Math.abs(x)>83||Math.abs(z)>83;
 }
 function distance(a,b){return a.position.distanceTo(b.position);}
 function nearestObject(){
- const objects=[...herbs.filter(h=>!h.userData.taken),workbench,cauldron,...villagers];
- objects.sort((a,b)=>distance(player,a)-distance(player,b));
- return objects[0]&&distance(player,objects[0])<3.3?objects[0]:null;
+ let best=null,bestDistance=3.3;
+ for(const h of herbs){
+  if(h.userData.taken)continue;
+  const d=distance(player,h);
+  if(d<bestDistance){best=h;bestDistance=d;}
+ }
+ for(const obj of [workbench,cauldron,...villagers]){
+  const d=distance(player,obj);
+  if(d<bestDistance){best=obj;bestDistance=d;}
+ }
+ return best;
 }
+
 function interact(){
  const obj=nearestObject();
  if(!obj){toast('Подойди ближе к объекту!');return;}
  if(herbs.includes(obj)){
-  obj.userData.taken=true;obj.visible=false;state.herbs++;toast('+1 целебная трава 🌿');
+  obj.userData.taken=true;
+  obj.visible=false;
+  state.herbs++;
+  toast('+1 целебная трава 🌿');
  }else if(obj===workbench){
-  if(state.herbs>0){state.herbs--;state.processed++;toast('Трава обработана! 🎨');}
-  else toast('Нужны целебные травы!');
+  if(state.herbs>0){
+   state.herbs--;state.processed++;
+   toast('Трава обработана! 🎨');
+  }else toast('Нужны целебные травы!');
  }else if(obj===cauldron){
-  if(state.processed>0){state.processed--;state.potions++;toast('Зелье готово! 🧪');}
-  else toast('Сначала обработай траву!');
+  if(state.processed>0){
+   state.processed--;state.potions++;
+   toast('Зелье готово! 🧪');
+  }else toast('Сначала обработай траву!');
  }else if(villagers.includes(obj)){
-  if(state.potions>0){state.potions--;state.coins+=15;state.sold++;toast('Продано! +15 монет 🪙');}
-  else toast('Житель ждёт лечебное зелье!');
+  if(state.potions>0){
+   state.potions--;state.coins+=15;state.sold++;
+   toast('Продано! +15 монет 🪙');
+  }else toast('Житель ждёт лечебное зелье!');
  }
  updateUI();
+ saveProgress();
 }
 
 /* КЛАВИАТУРА */
@@ -490,7 +601,7 @@ addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  keys[k]=true;
  if(k==='e'&&!e.repeat)interact();
- if(k==='escape')$('shopPanel').style.display='none';
+ if(k==='escape')closeShop();
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
@@ -498,56 +609,62 @@ addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 /* ДЖОЙСТИК */
 const joystick=$('joystick'),stick=$('stick');
 let joyX=0,joyY=0,joyPointer=null;
+
 joystick.addEventListener('pointerdown',e=>{
- e.preventDefault();joyPointer=e.pointerId;
- joystick.setPointerCapture(e.pointerId);moveStick(e);
+ e.preventDefault();
+ joyPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ moveStick(e);
 });
 joystick.addEventListener('pointermove',e=>{
  if(e.pointerId===joyPointer)moveStick(e);
 });
 function moveStick(e){
  const r=joystick.getBoundingClientRect();
- let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
+ let x=e.clientX-r.left-62.5;
+ let y=e.clientY-r.top-62.5;
  const len=Math.hypot(x,y),max=39;
  if(len>max){x=x/len*max;y=y/len*max;}
- joyX=x/max;joyY=y/max;
+ joyX=x/max;
+ joyY=y/max;
  stick.style.transform=`translate(${x}px,${y}px)`;
 }
 function resetStick(){
- joyX=0;joyY=0;joyPointer=null;stick.style.transform='translate(0,0)';
+ joyX=0;joyY=0;joyPointer=null;
+ stick.style.transform='translate(0,0)';
 }
 joystick.addEventListener('pointerup',resetStick);
 joystick.addEventListener('pointercancel',resetStick);
-$('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});
+$('interact').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ interact();
+});
 
-/* КАМЕРА: ПК — ПЕРЕТАСКИВАНИЕ, ТЕЛЕФОН — ПРАВАЯ ОБЛАСТЬ */
-let yaw=0,pitch=.38;
+/* КАМЕРА */
 let cameraPointer=null,lastX=0,lastY=0;
 function startCamera(e){
- if(e.pointerType==='mouse'&&e.button!==0)return;
- cameraPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
+ if(e.pointerType==='mouse'&&e.button!==0&&e.button!==2)return;
+ cameraPointer=e.pointerId;
+ lastX=e.clientX;
+ lastY=e.clientY;
 }
 function moveCamera(e){
  if(cameraPointer!==e.pointerId)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
  yaw-=dx*.006;
  pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.05,.9);
- lastX=e.clientX;lastY=e.clientY;
+ lastX=e.clientX;
+ lastY=e.clientY;
 }
-function stopCamera(e){if(cameraPointer===e.pointerId)cameraPointer=null;}
+function stopCamera(e){
+ if(cameraPointer===e.pointerId)cameraPointer=null;
+}
 renderer.domElement.addEventListener('pointerdown',startCamera);
 renderer.domElement.addEventListener('pointermove',moveCamera);
 renderer.domElement.addEventListener('pointerup',stopCamera);
 renderer.domElement.addEventListener('pointercancel',stopCamera);
-
-const cameraTouch=$('cameraTouch');
-cameraTouch.addEventListener('pointerdown',e=>{
- e.preventDefault();startCamera(e);
- cameraTouch.setPointerCapture(e.pointerId);
-});
-cameraTouch.addEventListener('pointermove',moveCamera);
-cameraTouch.addEventListener('pointerup',stopCamera);
-cameraTouch.addEventListener('pointercancel',stopCamera);
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* АНИМАЦИЯ И ДВИЖЕНИЕ */
 const clock=new THREE.Clock();
@@ -570,12 +687,10 @@ function animate(){
  if(move.lengthSq()>.01){
   move.normalize();
   const speed=state.speed?8:5.2;
-  const dx=move.x*speed*dt,dz=move.z*speed*dt;
-
-  // Проверяем оси отдельно — можно скользить вдоль стен
+  const dx=move.x*speed*dt;
+  const dz=move.z*speed*dt;
   if(!blocked(player.position.x+dx,player.position.z))player.position.x+=dx;
   if(!blocked(player.position.x,player.position.z+dz))player.position.z+=dz;
-
   player.rotation.y=Math.atan2(-move.x,-move.z);
   walkTime+=dt*10;
   player.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(walkTime+i*Math.PI)*.55);
@@ -585,10 +700,13 @@ function animate(){
   player.userData.arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,8,dt));
  }
 
- // Плавная камера с возможностью менять угол наклона
  target.set(player.position.x,1.25,player.position.z);
  const horizontal=8*Math.cos(pitch);
- cameraOffset.set(Math.sin(yaw)*horizontal,3.5+Math.sin(pitch)*5,Math.cos(yaw)*horizontal);
+ cameraOffset.set(
+  Math.sin(yaw)*horizontal,
+  3.5+Math.sin(pitch)*5,
+  Math.cos(yaw)*horizontal
+ );
  camera.position.lerp(target.clone().add(cameraOffset),1-Math.pow(.001,dt));
  camera.lookAt(target);
 
@@ -615,7 +733,9 @@ function animate(){
   else if(villagers.includes(near))label='Продать зелье жителю';
   $('prompt').style.display='block';
   $('prompt').textContent=label+' · '+(innerWidth<700?'ДЕЙСТВИЕ':'E');
- }else $('prompt').style.display='none';
+ }else{
+  $('prompt').style.display='none';
+ }
 
  renderer.render(scene,camera);
 }
@@ -628,8 +748,26 @@ addEventListener('resize',()=>{
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 });
 
+/* ЗАПУСК */
+const hadSave=loadProgress();
+
+$('taskPanel').classList.toggle('collapsed',!tasksVisible);
+$('taskToggle').style.display=tasksVisible?'none':'block';
+$('taskButton').textContent=tasksVisible?'📜 Задания':'📜 Показать';
+
 updateUI();
-toast('Добро пожаловать, доктор!');
+
+if(hadSave)toast('Сохранение загружено!');
+else toast('Добро пожаловать, доктор!');
+
+setInterval(saveProgress,3000);
+addEventListener('beforeunload',saveProgress);
+addEventListener('pagehide',saveProgress);
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)saveProgress();
+});
+
 animate();
 </script>
 </body>
