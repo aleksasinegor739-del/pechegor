@@ -4,945 +4,725 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Чумной доктор</title>
+<title>Чумной доктор — деревня алхимии</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  margin: 0;
-  overflow: hidden;
-  font-family: Arial, sans-serif;
-  background: #18251d;
-  color: #fff0d3;
-  touch-action: none;
-}
-
-#game {
-  position: fixed;
-  inset: 0;
-}
-
-canvas {
-  display: block;
-}
-
-.hud {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  padding: 12px;
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.panel {
-  background: #17241de8;
-  border: 1px solid #72805c;
-  border-radius: 12px;
-  padding: 10px;
-  pointer-events: auto;
-  backdrop-filter: blur(6px);
-}
-
-.title {
-  color: #e9c47d;
-  font-weight: bold;
-  font-size: 19px;
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 14px;
-}
-
-.stats b {
-  color: #f3cb77;
-}
-
-.bottom {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  max-width: 310px;
-}
-
-button {
-  background: #65794b;
-  color: white;
-  border: 1px solid #b9c68a;
-  border-radius: 10px;
-  padding: 10px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 5px;
-}
-
-button:disabled {
-  opacity: .4;
-}
-
-#mobileControls {
-  display: none;
-  pointer-events: none;
-}
-
-#joystick {
-  position: fixed;
-  left: 24px;
-  bottom: 28px;
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background: #ffffff25;
-  border: 2px solid #ffffff70;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#stick {
-  position: absolute;
-  left: 36px;
-  top: 36px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #e6d3a6;
-  box-shadow: 0 2px 10px #0008;
-}
-
-#interact {
-  position: fixed;
-  right: 24px;
-  bottom: 40px;
-  width: 85px;
-  height: 85px;
-  border-radius: 50%;
-  font-size: 15px;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#cameraTouch {
-  position: fixed;
-  right: 0;
-  top: 100px;
-  width: 45%;
-  height: 45%;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#toast {
-  position: fixed;
-  top: 22%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #17241df2;
-  padding: 12px 20px;
-  border: 1px solid #d4bd7b;
-  border-radius: 12px;
-  opacity: 0;
-  transition: opacity .2s;
-  pointer-events: none;
-  text-align: center;
-  z-index: 5;
-}
-
-#toast.show {
-  opacity: 1;
-}
-
-@media (pointer: coarse), (max-width: 700px) {
-  #mobileControls {
-    display: block;
-  }
-
-  .bottom {
-    bottom: 165px;
-    left: 10px;
-    max-width: 230px;
-  }
-
-  .stats {
-    gap: 6px;
-    font-size: 12px;
-  }
-
-  .title {
-    font-size: 16px;
-  }
-
-  .top {
-    align-items: flex-start;
-  }
-
-  .panel {
-    padding: 8px;
-  }
-
-  .desktopHint {
-    display: none;
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#18251d;color:#fff0d3;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+.hud{position:fixed;inset:0;padding:12px;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{background:#17241de8;border:1px solid #87916a;border-radius:13px;padding:10px;pointer-events:auto;backdrop-filter:blur(8px);box-shadow:0 4px 18px #0005}
+.title{color:#e9c47d;font-weight:bold;font-size:19px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.stats b{color:#f3cb77}
+.topButtons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{background:#65794b;color:white;border:1px solid #b9c68a;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer;margin-top:5px}
+button:disabled{opacity:.4}
+button:active{transform:scale(.97)}
+.bottom{position:absolute;bottom:14px;left:14px;max-width:310px;transition:transform .2s,opacity .2s}
+.bottom.collapsed{transform:translateX(calc(-100% - 25px));opacity:0;pointer-events:none}
+#taskToggle{position:absolute;left:14px;bottom:14px;pointer-events:auto}
+.bottom:not(.collapsed)~#taskToggle{display:none}
+#shopPanel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 28px));z-index:10;pointer-events:auto}
+#shopPanel h3{margin:0 0 8px;color:#e9c47d}
+.shopItem{border-top:1px solid #71805c;padding:9px 0;margin-top:5px}
+.shopItem p{font-size:13px;margin:4px 0;color:#e4ddc8}
+.shopItem button{width:100%}
+#shopClose{float:right;margin:0}
+#mobileControls{display:none;pointer-events:none}
+#joystick{position:fixed;left:24px;bottom:28px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff70;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#e6d3a6;box-shadow:0 2px 10px #0008}
+#interact{position:fixed;right:24px;bottom:40px;width:85px;height:85px;border-radius:50%;font-size:14px;pointer-events:auto;touch-action:none}
+#cameraTouch{position:fixed;right:0;top:100px;width:45%;height:45%;pointer-events:auto;touch-action:none}
+#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:#17241df2;padding:12px 20px;border:1px solid #d4bd7b;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:15;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+#prompt{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);background:#17241de8;padding:9px 14px;border:1px solid #b9c68a;border-radius:10px;pointer-events:none;display:none;text-align:center}
+@media(pointer:coarse),(max-width:700px){
+ #mobileControls{display:block}
+ .bottom{bottom:165px;left:10px;max-width:230px}
+ .stats{gap:6px;font-size:12px}
+ .title{font-size:16px}
+ .top{align-items:flex-start}
+ .panel{padding:8px}
+ .desktopHint{display:none}
+ .topButtons{max-width:115px}
+ .topButtons button{font-size:11px;padding:7px}
+ #taskToggle{bottom:165px;left:10px}
+ #prompt{bottom:145px;font-size:12px}
 }
 </style>
 </head>
-
 <body>
 
 <div id="game"></div>
 
 <div class="hud">
-
-  <div class="top">
-    <div class="panel">
-      <div class="title">🐦‍⬛ Чумной доктор</div>
-      <small>Алхимия деревни</small>
-    </div>
-
-    <div class="panel stats">
-      <span>🪙 <b id="coins">0</b></span>
-      <span>🌿 <b id="herbs">0</b></span>
-      <span>🎨 <b id="processed">0</b></span>
-      <span>🧪 <b id="potions">0</b></span>
-    </div>
+ <div class="top">
+  <div class="panel">
+   <div class="title">🐦‍⬛ Чумной доктор</div>
+   <small>Алхимия деревни</small>
   </div>
-
-  <div class="panel bottom">
-    <b id="task">Задание</b>
-    <div id="description">
-      Собери травы в лесу!
-    </div>
-
-    <button id="helperButton">
-      Купить помощника — 30 🪙
-    </button>
-
-    <button id="autoButton">
-      Автосбор — 60 🪙
-    </button>
-
-    <div class="desktopHint">
-      WASD — движение · E — действие
-      <br>Мышь — камера
-    </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+   <div class="panel stats">
+    <span>🪙 <b id="coins">0</b></span>
+    <span>🌿 <b id="herbs">0</b></span>
+    <span>🎨 <b id="processed">0</b></span>
+    <span>🧪 <b id="potions">0</b></span>
+   </div>
+   <div class="topButtons">
+    <button id="taskButton">📜 Задания</button>
+    <button id="shopButton">🛒 Магазин</button>
+   </div>
   </div>
+ </div>
+
+ <div class="panel bottom" id="taskPanel">
+  <b id="task">Задание 1</b>
+  <div id="description">Собери травы в лесу!</div>
+  <div class="desktopHint" style="margin-top:8px">
+   WASD — движение · E — действие<br>Мышь — камера
+  </div>
+ </div>
+</div>
+
+<button id="taskToggle" style="display:none">📜 Показать задания</button>
+
+<div id="shopPanel" class="panel">
+ <button id="shopClose">✕</button>
+ <h3>🛒 Магазин улучшений</h3>
+ <p style="font-size:13px">Потрать монеты, чтобы развивать свою алхимическую мастерскую.</p>
+ <div class="shopItem">
+  <b>🧑‍🌾 Помощник — 30 монет</b>
+  <p>Помощник приносит одну траву каждые 5 секунд.</p>
+  <button id="helperButton">Купить помощника</button>
+ </div>
+ <div class="shopItem">
+  <b>🌱 Автоматический сбор — 60 монет</b>
+  <p>Дополнительная трава каждые 5 секунд.</p>
+  <button id="autoButton">Купить автосбор</button>
+ </div>
+ <div class="shopItem">
+  <b>👢 Быстрые ботинки — 45 монет</b>
+  <p>Увеличивают скорость передвижения доктора.</p>
+  <button id="speedButton">Купить ботинки</button>
+ </div>
 </div>
 
 <div id="mobileControls">
-  <div id="joystick">
-    <div id="stick"></div>
-  </div>
-
-  <button id="interact">ДЕЙСТВИЕ</button>
-  <div id="cameraTouch"></div>
+ <div id="joystick"><div id="stick"></div></div>
+ <button id="interact">ДЕЙСТВИЕ</button>
+ <div id="cameraTouch"></div>
 </div>
 
+<div id="prompt"></div>
 <div id="toast"></div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 
 <script type="module">
-
 import * as THREE from 'three';
 
-/* =========================
-   ОСНОВА ИГРЫ
-========================= */
-
+/* МИР И ГРАФИКА */
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9aa58a);
+scene.fog = new THREE.FogExp2(0x9aa58a,0.0065);
 
-scene.background = new THREE.Color(0x89977d);
-scene.fog = new THREE.Fog(0x89977d, 25, 65);
-
-const camera = new THREE.PerspectiveCamera(
-  65,
-  innerWidth / innerHeight,
-  0.1,
-  100
-);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
-
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
 renderer.shadowMap.enabled = true;
-
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 document.querySelector('#game').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(
-  0xe9edcc,
-  0x35402d,
-  2
-));
+scene.add(new THREE.HemisphereLight(0xe7edda,0x35402d,2.1));
 
-const sun = new THREE.DirectionalLight(0xffe6b5, 2.2);
-sun.position.set(-10, 20, 10);
+const sun = new THREE.DirectionalLight(0xffe6bd,2.5);
+sun.position.set(-35,55,25);
 sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left = -75;
+sun.shadow.camera.right = 75;
+sun.shadow.camera.top = 75;
+sun.shadow.camera.bottom = -75;
+sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-/* =========================
-   МАТЕРИАЛЫ
-========================= */
+const fillLight = new THREE.DirectionalLight(0xc5d8ff,.45);
+fillLight.position.set(30,15,-25);
+scene.add(fillLight);
 
-function material(color) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.9
-  });
+function mat(color,roughness=.85,metalness=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness});
+}
+const materials = {
+ grass:mat(0x536d49), path:mat(0x988264), wood:mat(0x67472e),
+ darkWood:mat(0x392c23), stone:mat(0x77786b), leaf:mat(0x355b39),
+ leaf2:mat(0x557c45), cloth:mat(0x202923), leather:mat(0x45352b),
+ skin:mat(0xc69b78), gold:mat(0xb99a5c,.45,.4)
+};
+
+function mesh(geometry,material,parent=scene,x=0,y=0,z=0){
+ const m=new THREE.Mesh(geometry,material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+function box(parent,x,y,z,sx,sy,sz,material){
+ return mesh(new THREE.BoxGeometry(sx,sy,sz),material,parent,x,y,z);
+}
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){
+ return mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material,parent,x,y,z);
+}
+function sphere(parent,x,y,z,sx,sy,sz,material){
+ const m=mesh(new THREE.SphereGeometry(1,16,12),material,parent,x,y,z);
+ m.scale.set(sx,sy,sz);
+ return m;
 }
 
-function cube(x, y, z, sx, sy, sz, color) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(sx, sy, sz),
-    material(color)
-  );
+/* ЗЕМЛЯ И ДОРОГИ */
+const ground = mesh(new THREE.PlaneGeometry(180,180),materials.grass);
+ground.rotation.x=-Math.PI/2;
+ground.castShadow=false;
 
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  scene.add(mesh);
+function path(x,z,sx,sz,rotation=0){
+ const p=mesh(new THREE.PlaneGeometry(sx,sz),materials.path);
+ p.rotation.x=-Math.PI/2;
+ p.rotation.z=rotation;
+ p.position.set(x,.012,z);
+ p.castShadow=false;
+}
+path(0,1,7,90);
+path(-2,0,65,4,Math.PI/2);
+path(0,-3,40,3);
+path(0,12,35,3);
 
-  return mesh;
+/* ДЕРЕВЬЯ */
+function createTree(x,z,scale=1){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(scale);
+ scene.add(g);
+ cylinder(g,0,.9,0,.22,.32,1.8,mat(0x59402a),9);
+ sphere(g,0,2.35,0,1.05,1.4,1.05,mat(0x294a32));
+ sphere(g,-.55,2.05,.2,.7,.9,.7,mat(0x385c39));
+ sphere(g,.55,2.2,-.15,.75,1,.75,mat(0x3e633e));
+ sphere(g,.1,2.9,.15,.7,.8,.7,mat(0x456b42));
+}
+for(let i=0;i<115;i++){
+ const a=i*2.399;
+ const r=24+(i%9)*3.3;
+ createTree(Math.cos(a)*r,Math.sin(a)*r,.8+(i%4)*.12);
 }
 
-/* =========================
-   ЗЕМЛЯ И ДЕРЕВНЯ
-========================= */
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(100, 100),
-  material(0x536d49)
-);
-
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-function createTree(x, z) {
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(.2, .3, 1.5, 8),
-    material(0x58432d)
-  );
-
-  trunk.position.set(x, .75, z);
-  scene.add(trunk);
-
-  const leaves = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.15, 1),
-    material(0x304c34)
-  );
-
-  leaves.position.set(x, 2, z);
-  leaves.castShadow = true;
-  scene.add(leaves);
+/* КАМНИ, КУСТЫ И ДЕКОР */
+for(let i=0;i<75;i++){
+ const x=Math.sin(i*12.7)*(18+(i%5)*5);
+ const z=Math.cos(i*8.2)*(18+(i%7)*4);
+ if(Math.abs(x)<8 && Math.abs(z)<12) continue;
+ const rock=sphere(scene,x,.25,z,.45,.3,.38,materials.stone);
+ rock.rotation.y=i;
+}
+for(let i=0;i<50;i++){
+ const x=Math.sin(i*7.1)*22;
+ const z=Math.cos(i*5.3)*22;
+ if(Math.abs(x)<9 && Math.abs(z)<10) continue;
+ sphere(scene,x,.35,z,.45,.5,.45,mat(0x45643b));
 }
 
-function createHouse(x, z) {
-  cube(x, 1, z, 3.5, 2, 3, 0x927453);
+/* ДОМА */
+function createHouse(x,z,variant=0){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+ const wallColors=[0x9b7955,0x80664c,0xa48a68,0x79614b];
+ const wall=mat(wallColors[variant%4]);
+ box(g,0,1.25,0,4.2,2.5,3.7,wall);
 
-  const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(2.8, 1.8, 4),
-    material(0x49382f)
-  );
+ // Крыша из двух наклонных скатов
+ const roofMat=mat(variant%2?0x49352c:0x594036);
+ const roof1=box(g,-1,2.85,0,2.5,.18,4.3,roofMat);
+ roof1.rotation.z=-.55;
+ const roof2=box(g,1,2.85,0,2.5,.18,4.3,roofMat);
+ roof2.rotation.z=.55;
 
-  roof.position.set(x, 2.9, z);
-  roof.rotation.y = Math.PI / 4;
-  scene.add(roof);
+ // Дверь
+ box(g,0,.85,1.87,.9,1.7,.12,materials.darkWood);
+ sphere(g,.3,.9,1.96,.07,.07,.07,materials.gold);
+
+ // Окна
+ for(const wx of [-1.35,1.35]){
+  box(g,wx,1.55,1.91,.72,.68,.1,mat(0x9bc0bd,.3));
+  box(g,wx,1.55,1.98,.08,.8,.08,materials.darkWood);
+  box(g,wx,1.55,2,.8,.08,.08,materials.darkWood);
+ }
+ // Труба
+ box(g,1.25,3.1,-.8,.45,.9,.45,mat(0x594638));
+ return g;
+}
+createHouse(-12,-9,0);
+createHouse(12,-10,1);
+createHouse(13,10,2);
+createHouse(-13,12,3);
+createHouse(-25,-4,1);
+createHouse(26,3,2);
+createHouse(0,-23,3);
+createHouse(0,25,0);
+
+/* ЗАБОРЫ */
+function fence(x,z,length,alongX=true){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const count=Math.floor(length/2);
+ for(let i=0;i<=count;i++){
+  const p=i*2-length/2;
+  if(alongX){
+   box(g,p,.55,0,.13,1.1,.13,materials.wood);
+  }else{
+   box(g,0,.55,p,.13,1.1,.13,materials.wood);
+  }
+ }
+ const rail1=box(g,0,.75,0,alongX?length:.12,.12,alongX?.12:length,materials.wood);
+ const rail2=box(g,0,.35,0,alongX?length:.12,.12,alongX?.12:length,materials.wood);
+}
+fence(-18,3,15,true);
+fence(19,-1,15,true);
+
+/* ПЕРСОНАЖИ */
+function makePerson(isDoctor=false){
+ const root=new THREE.Group();
+ const clothes=isDoctor?mat(0x202a26):mat(0x78604a);
+ const skin=mat(isDoctor?0x343b35:0xc99773);
+ const boots=mat(0x30271f);
+ const headGroup=new THREE.Group();
+ root.add(headGroup);
+
+ // Туловище и одежда
+ const torso=cylinder(root,0,1.05,0,.37,.48,1.05,clothes,12);
+ const coatBottom=mesh(new THREE.CylinderGeometry(.65,.48,.65,12),clothes,root,0,.55,0);
+ coatBottom.scale.z=.85;
+
+ // Руки
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*.43,1.35,0);
+  root.add(arm);
+  const upper=cylinder(arm,0,-.25,0,.13,.16,.55,clothes);
+  upper.rotation.z=side*-.15;
+  sphere(arm,0,-.57,0,.13,.14,.13,skin);
+  arms.push(arm);
+ }
+ // Ноги
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();
+  leg.position.set(side*.2,.35,0);
+  root.add(leg);
+  cylinder(leg,0,-.12,0,.15,.17,.48,boots);
+  box(leg,0,-.38,.12,.32,.17,.48,boots);
+  legs.push(leg);
+ }
+
+ // Голова
+ sphere(headGroup,0,1.85,0,.34,.4,.32,skin);
+ if(isDoctor){
+  // Клюв маски
+  const beak=mesh(new THREE.ConeGeometry(.19,.62,8),mat(0xb29a68),headGroup,0,1.78,-.42);
+  beak.rotation.x=-Math.PI/2;
+  // Маска и глаза
+  box(headGroup,0,1.88,-.22,.58,.27,.25,mat(0x303a34));
+  for(const side of [-1,1]){
+   sphere(headGroup,side*.17,1.99,-.25,.065,.065,.045,mat(0xd7bd83,.3));
+  }
+  // Шляпа
+  cylinder(headGroup,0,2.23,0,.55,.55,.1,mat(0x111915),20);
+  cylinder(headGroup,0,2.38,0,.32,.4,.28,mat(0x18211d),16);
+  // Ремень
+  box(root,0,.83,.37,.75,.12,.1,materials.gold);
+ }else{
+  // Волосы и лицо
+  sphere(headGroup,0,2.08,.04,.35,.2,.34,mat(0x49362b));
+  sphere(headGroup,-.12,1.85,-.29,.035,.035,.025,mat(0x28231e));
+  sphere(headGroup,.12,1.85,-.29,.035,.035,.025,mat(0x28231e));
+  // Шапка
+  cylinder(headGroup,0,2.2,0,.38,.38,.16,mat(0x574331),12);
+ }
+ root.userData.arms=arms;
+ root.userData.legs=legs;
+ return root;
 }
 
-createHouse(-8, -5);
-createHouse(8, -6);
-createHouse(9, 6);
-createHouse(-9, 7);
-
-for (let i = 0; i < 35; i++) {
-  const a = i * 2.4;
-  createTree(
-    Math.cos(a) * (13 + i % 4),
-    Math.sin(a) * (13 + i % 4)
-  );
-}
-
-/* =========================
-   ИГРОК
-========================= */
-
-const player = new THREE.Group();
+const player=makePerson(true);
 scene.add(player);
+player.position.set(0,0,7);
 
-const cloak = new THREE.Mesh(
-  new THREE.ConeGeometry(.65, 1.5, 8),
-  material(0x202925)
-);
-
-cloak.position.y = .8;
-player.add(cloak);
-
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(.38, 16, 12),
-  material(0x343b35)
-);
-
-head.position.y = 1.7;
-player.add(head);
-
-const beak = new THREE.Mesh(
-  new THREE.ConeGeometry(.16, .7, 8),
-  material(0xb39a65)
-);
-
-beak.rotation.x = -Math.PI / 2;
-beak.position.set(0, 1.65, -.48);
-player.add(beak);
-
-const hat = new THREE.Mesh(
-  new THREE.CylinderGeometry(.7, .7, .09, 16),
-  material(0x111714)
-);
-
-hat.position.y = 2.08;
-player.add(hat);
-
-player.position.set(0, 0, 5);
-
-/* =========================
-   РАБОЧИЕ СТАНЦИИ
-========================= */
-
-function station(x, z, color, name) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  scene.add(group);
-
-  const table = new THREE.Mesh(
-    new THREE.BoxGeometry(2, 1, 1.4),
-    material(color)
-  );
-
-  table.position.y = .5;
-  group.add(table);
-
-  const top = new THREE.Mesh(
-    new THREE.BoxGeometry(2.2, .12, 1.5),
-    material(0x4c3929)
-  );
-
-  top.position.y = 1.08;
-  group.add(top);
-
-  group.userData.name = name;
-  return group;
+const villagers=[];
+function createVillager(x,z,index){
+ const v=makePerson(false);
+ v.position.set(x,0,z);
+ v.rotation.y=Math.PI+(index*.6);
+ scene.add(v);
+ villagers.push(v);
+ v.userData.name='Житель деревни';
+ v.userData.phase=index*1.7;
 }
+createVillager(7,1,0);
+createVillager(10,4,1);
+createVillager(6,7,2);
+createVillager(-9,-5,3);
+createVillager(15,-7,4);
+createVillager(-17,9,5);
 
-const workbench = station(
-  -4, 1, 0x856344, 'Стол обработки'
-);
+/* АЛХИМИЧЕСКИЙ СТОЛ */
+function createWorkbench(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ for(const sx of [-.8,.8]){
+  for(const sz of [-.5,.5]){
+   box(g,sx,.48,sz,.13,.95,.13,materials.darkWood);
+  }
+ }
+ box(g,0,1,0,2.3,.18,1.55,materials.wood);
+ box(g,0,1.12,0,2.35,.08,1.6,mat(0x9a7951));
+ // Ступка
+ const mortar=cylinder(g,-.55,1.38,-.1,.3,.23,.42,mat(0x77786e),16);
+ cylinder(g,-.55,1.62,-.1,.06,.07,.42,mat(0x493e32),10).rotation.z=-.4;
+ // Чаши с травами
+ const colors=[0x7aa64d,0x9a5d9c,0xd1a34b];
+ for(let i=0;i<3;i++){
+  const bowl=cylinder(g,.15+i*.48,1.25,.25,.19,.24,.18,mat(0x8c6545),12);
+  sphere(g,.15+i*.48,1.37,.25,.13,.07,.13,mat(colors[i]));
+ }
+ // Бутылка
+ cylinder(g,.85,1.38,-.35,.12,.16,.35,mat(0x4c8790,.25),12);
+ cylinder(g,.85,1.59,-.35,.055,.07,.12,materials.gold,10);
+ // Полки
+ box(g,0,1.9,-.65,1.6,.1,.15,materials.wood);
+ for(let i=0;i<3;i++){
+  cylinder(g,-.5+i*.5,2.12,-.65,.09,.11,.32,mat([0x8d493f,0x4c8990,0x8c9c4c][i],.25));
+ }
+ g.userData.name='Стол обработки';
+ return g;
+}
+const workbench=createWorkbench(-5,1);
 
-const cauldron = new THREE.Group();
-cauldron.position.set(0, 0, -3);
+/* КОТЁЛ */
+const cauldron=new THREE.Group();
+cauldron.position.set(0,0,-4);
 scene.add(cauldron);
+const pot=cylinder(cauldron,0,.72,0,.72,.88,1.1,mat(0x303a37,.35,.5),20);
+cylinder(cauldron,0,1.27,0,.84,.84,.13,mat(0x59645b,.3,.5),20);
+const liquid=mesh(new THREE.CircleGeometry(.7,32),new THREE.MeshStandardMaterial({color:0x8cc54b,emissive:0x426b1d,emissiveIntensity:.7}),cauldron,0,1.35,0);
+liquid.rotation.x=-Math.PI/2;
+for(let i=0;i<3;i++){
+ const leg=box(cauldron,Math.cos(i*2.1)*.65,.35,Math.sin(i*2.1)*.65,.16,.65,.16,materials.darkWood);
+ leg.rotation.z=Math.cos(i*2.1)*-.25;
+}
+cauldron.userData.name='Котёл';
 
-const pot = new THREE.Mesh(
-  new THREE.CylinderGeometry(.8, .6, 1, 16),
-  material(0x333b37)
-);
-
-pot.position.y = .65;
-cauldron.add(pot);
-
-const liquid = new THREE.Mesh(
-  new THREE.CircleGeometry(.65, 24),
-  new THREE.MeshStandardMaterial({
-    color: 0x78ae50,
-    emissive: 0x23451a
-  })
-);
-
-liquid.rotation.x = -Math.PI / 2;
-liquid.position.y = 1.16;
-cauldron.add(liquid);
-
-cauldron.userData.name = 'Котёл';
-
-/* =========================
-   ТРАВЫ
-========================= */
-
-const herbs = [];
-
-function createHerb(x, z) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-
-  for (let i = 0; i < 3; i++) {
-    const leaf = new THREE.Mesh(
-      new THREE.SphereGeometry(.18, 8, 8),
-      material(0x91bb62)
-    );
-
-    leaf.scale.set(.7, 1.4, .4);
-    leaf.position.set((i - 1) * .2, .35, 0);
-    group.add(leaf);
-  }
-
-  group.userData.name = 'Целебная трава';
-  group.userData.taken = false;
-
-  scene.add(group);
-  herbs.push(group);
+/* ТРАВЫ */
+const herbs=[];
+function createHerb(x,z,type=0){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const colors=[0x91bb62,0x9b6eb2,0xd0a44c,0x6daaa0];
+ for(let i=0;i<4;i++){
+  const leaf=sphere(g,(i-1.5)*.13,.3+(i%2)*.08,0,.12,.28,.09,mat(colors[type%4]));
+  leaf.rotation.z=(i-1.5)*.35;
+ }
+ cylinder(g,0,.16,0,.035,.035,.3,mat(0x52743e),7);
+ const glow=mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:colors[type%4],transparent:true,opacity:.2}),g,0,.4,0);
+ g.userData.name='Целебная трава';
+ g.userData.taken=false;
+ g.userData.phase=Math.random()*6;
+ scene.add(g);herbs.push(g);
+}
+// Травы в лесу и полянах
+for(let i=0;i<58;i++){
+ const a=i*2.399;
+ const r=10+(i%8)*3.2;
+ let x=Math.cos(a)*r;
+ let z=Math.sin(a)*r;
+ if(Math.abs(x)<7 && Math.abs(z)<8){x+=12;}
+ createHerb(x,z,i%4);
 }
 
-for (let i = 0; i < 16; i++) {
-  const a = i * 2.4;
-
-  createHerb(
-    Math.cos(a) * 7 - 1,
-    Math.sin(a) * 7 + 1
-  );
+/* ДЕКОР МАСТЕРСКОЙ */
+function lantern(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,1.8,0,.1,2,.1,materials.darkWood);
+ box(g,0,2.45,0,.42,.12,.42,materials.darkWood);
+ const light=mesh(new THREE.SphereGeometry(.15,12,10),new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffa52d,emissiveIntensity:1.2}),g,0,2.2,0);
+ const point=new THREE.PointLight(0xffbd66,.8,6);point.position.set(0,2.2,0);g.add(point);
 }
+lantern(-7,3);lantern(3,-5);lantern(9,0);lantern(-15,4);
 
-/* =========================
-   ЖИТЕЛИ
-========================= */
-
-const villagers = [];
-
-function createVillager(x, z) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(.35, .43, 1.1, 10),
-    material(0x997257)
-  );
-
-  body.position.y = .75;
-  group.add(body);
-
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(.28, 12, 12),
-    material(0xd5b18c)
-  );
-
-  head.position.y = 1.48;
-  group.add(head);
-
-  group.userData.name = 'Житель деревни';
-
-  scene.add(group);
-  villagers.push(group);
-}
-
-createVillager(5, 1);
-createVillager(7, 3);
-createVillager(4, 5);
-
-/* =========================
-   ЭКОНОМИКА
-========================= */
-
-const state = {
-  coins: 0,
-  herbs: 0,
-  processed: 0,
-  potions: 0,
-  helper: false,
-  auto: false
+/* ИГРОВАЯ ЭКОНОМИКА */
+const state={
+ coins:0,herbs:0,processed:0,potions:0,
+ helper:false,auto:false,speed:false,
+ sold:0
 };
 
-function updateUI() {
-  for (const key of [
-    'coins',
-    'herbs',
-    'processed',
-    'potions'
-  ]) {
-    document.getElementById(key).textContent = state[key];
-  }
-
-  document.getElementById('helperButton').disabled =
-    state.coins < 30 || state.helper;
-
-  document.getElementById('autoButton').disabled =
-    state.coins < 60 || state.auto;
-
-  document.getElementById('description').textContent =
-    'Собери травы, обработай их, приготовь зелья и продай жителям.';
+const $=id=>document.getElementById(id);
+function updateUI(){
+ ['coins','herbs','processed','potions'].forEach(k=>$(k).textContent=state[k]);
+ $('helperButton').disabled=state.coins<30||state.helper;
+ $('autoButton').disabled=state.coins<60||state.auto;
+ $('speedButton').disabled=state.coins<45||state.speed;
+ updateTask();
 }
-
+function updateTask(){
+ let title='Задание';
+ let desc='';
+ if(state.herbs+state.processed+state.potions+state.sold<3){
+  title='Задание 1: Сбор трав';
+  desc='Найди в лесу и собери 3 целебные травы.';
+ }else if(state.processed<2 && state.sold<2){
+  title='Задание 2: Алхимия';
+  desc='Отнеси травы к алхимическому столу и обработай 2 штуки.';
+ }else if(state.potions<1 && state.sold<2){
+  title='Задание 3: Первое зелье';
+  desc='Приготовь зелье в большом котле.';
+ }else if(state.sold<3){
+  title='Задание 4: Помощь жителям';
+  desc='Продай 3 зелья жителям деревни.';
+ }else{
+  title='Задание выполнено!';
+  desc='Ты стал настоящим мастером алхимии. Продолжай развивать деревню!';
+ }
+ $('task').textContent=title;
+ $('description').textContent=desc;
+}
 let toastTimer;
-
-function toast(message) {
-  const el = document.getElementById('toast');
-
-  el.textContent = message;
-  el.classList.add('show');
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    el.classList.remove('show');
-  }, 1800);
+function toast(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);
 }
 
-/* =========================
-   ВЗАИМОДЕЙСТВИЕ
-========================= */
-
-function distance(a, b) {
-  return a.position.distanceTo(b.position);
-}
-
-function nearestObject() {
-  const objects = [
-    ...herbs.filter(h => !h.userData.taken),
-    workbench,
-    cauldron,
-    ...villagers
-  ];
-
-  objects.sort(
-    (a, b) => distance(player, a) - distance(player, b)
-  );
-
-  return objects[0] &&
-    distance(player, objects[0]) < 2.7
-    ? objects[0]
-    : null;
-}
-
-function interact() {
-  const object = nearestObject();
-
-  if (!object) {
-    toast('Подойди ближе к объекту!');
-    return;
-  }
-
-  if (herbs.includes(object)) {
-    object.userData.taken = true;
-    object.visible = false;
-    state.herbs++;
-
-    toast('+1 целебная трава 🌿');
-  }
-
-  else if (object === workbench) {
-    if (state.herbs > 0) {
-      state.herbs--;
-      state.processed++;
-
-      toast('Трава обработана! 🎨');
-    } else {
-      toast('Нужны целебные травы!');
-    }
-  }
-
-  else if (object === cauldron) {
-    if (state.processed > 0) {
-      state.processed--;
-      state.potions++;
-
-      toast('Зелье готово! 🧪');
-    } else {
-      toast('Сначала обработай траву!');
-    }
-  }
-
-  else if (villagers.includes(object)) {
-    if (state.potions > 0) {
-      state.potions--;
-      state.coins += 15;
-
-      toast('Продано! +15 монет 🪙');
-    } else {
-      toast('Житель ждёт лечебное зелье!');
-    }
-  }
-
+/* МАГАЗИН */
+$('shopButton').onclick=()=>$('shopPanel').style.display='block';
+$('shopClose').onclick=()=>$('shopPanel').style.display='none';
+$('helperButton').onclick=()=>{
+ if(state.coins>=30&&!state.helper){
+  state.coins-=30;state.helper=true;
+  toast('Помощник нанят! Он уже собирает травы.');
   updateUI();
-}
-
-/* =========================
-   УЛУЧШЕНИЯ
-========================= */
-
-document.getElementById('helperButton').onclick = () => {
-  if (state.coins >= 30 && !state.helper) {
-    state.coins -= 30;
-    state.helper = true;
-
-    toast('Помощник нанят!');
-
-    updateUI();
-  }
+ }
 };
-
-document.getElementById('autoButton').onclick = () => {
-  if (state.coins >= 60 && !state.auto) {
-    state.coins -= 60;
-    state.auto = true;
-
-    toast('Автоматический сбор включён!');
-
-    updateUI();
-  }
-};
-
-setInterval(() => {
-  if (state.helper) state.herbs += 1;
-  if (state.auto) state.herbs += 1;
-
+$('autoButton').onclick=()=>{
+ if(state.coins>=60&&!state.auto){
+  state.coins-=60;state.auto=true;
+  toast('Автоматический сбор включён!');
   updateUI();
-}, 5000);
+ }
+};
+$('speedButton').onclick=()=>{
+ if(state.coins>=45&&!state.speed){
+  state.coins-=45;state.speed=true;
+  toast('Ботинки куплены! Теперь ты быстрее.');
+  updateUI();
+ }
+};
+setInterval(()=>{
+ if(state.helper)state.herbs++;
+ if(state.auto)state.herbs++;
+ updateUI();
+},5000);
 
-/* =========================
-   УПРАВЛЕНИЕ ПК
-========================= */
-
-const keys = {};
-
-addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
-
-  if (e.key.toLowerCase() === 'e') {
-    interact();
-  }
-});
-
-addEventListener('keyup', e => {
-  keys[e.key.toLowerCase()] = false;
-});
-
-/* =========================
-   МОБИЛЬНЫЙ ДЖОЙСТИК
-========================= */
-
-const joystick = document.getElementById('joystick');
-const stick = document.getElementById('stick');
-
-let joyX = 0;
-let joyY = 0;
-let joyPointer = null;
-
-joystick.addEventListener('pointerdown', e => {
-  joyPointer = e.pointerId;
-  joystick.setPointerCapture(e.pointerId);
-  moveStick(e);
-});
-
-joystick.addEventListener('pointermove', e => {
-  if (e.pointerId === joyPointer) {
-    moveStick(e);
-  }
-});
-
-function moveStick(e) {
-  const rect = joystick.getBoundingClientRect();
-
-  let x = e.clientX - rect.left - 62.5;
-  let y = e.clientY - rect.top - 62.5;
-
-  const length = Math.sqrt(x*x + y*y);
-  const max = 38;
-
-  if (length > max) {
-    x = x / length * max;
-    y = y / length * max;
-  }
-
-  joyX = x / max;
-  joyY = y / max;
-
-  stick.style.transform =
-    `translate(${x}px, ${y}px)`;
+/* СВОРАЧИВАНИЕ ЗАДАНИЙ */
+let tasksVisible=true;
+$('taskButton').onclick=toggleTasks;
+$('taskToggle').onclick=toggleTasks;
+function toggleTasks(){
+ tasksVisible=!tasksVisible;
+ $('taskPanel').classList.toggle('collapsed',!tasksVisible);
+ $('taskToggle').style.display=tasksVisible?'none':'block';
+ $('taskButton').textContent=tasksVisible?'📜 Задания':'📜 Показать';
 }
 
-function resetStick() {
-  joyX = 0;
-  joyY = 0;
-  joyPointer = null;
-  stick.style.transform = 'translate(0,0)';
+/* ВЗАИМОДЕЙСТВИЕ */
+function distance(a,b){return a.position.distanceTo(b.position);}
+function nearestObject(){
+ const objects=[
+  ...herbs.filter(h=>!h.userData.taken),
+  workbench,cauldron,...villagers
+ ];
+ objects.sort((a,b)=>distance(player,a)-distance(player,b));
+ return objects[0]&&distance(player,objects[0])<3.3?objects[0]:null;
+}
+function interact(){
+ const object=nearestObject();
+ if(!object){toast('Подойди ближе к объекту!');return;}
+ if(herbs.includes(object)){
+  object.userData.taken=true;object.visible=false;
+  state.herbs++;
+  toast('+1 целебная трава 🌿');
+ }else if(object===workbench){
+  if(state.herbs>0){state.herbs--;state.processed++;toast('Трава обработана! 🎨');}
+  else toast('Нужны целебные травы!');
+ }else if(object===cauldron){
+  if(state.processed>0){state.processed--;state.potions++;toast('Зелье готово! 🧪');}
+  else toast('Сначала обработай траву!');
+ }else if(villagers.includes(object)){
+  if(state.potions>0){
+   state.potions--;state.coins+=15;state.sold++;
+   toast('Житель благодарит тебя! +15 монет 🪙');
+  }else toast('Житель ждёт лечебное зелье!');
+ }
+ updateUI();
 }
 
-joystick.addEventListener('pointerup', resetStick);
-joystick.addEventListener('pointercancel', resetStick);
+/* КЛАВИАТУРА */
+const keys={};
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==='e')interact();
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
-document.getElementById('interact').addEventListener(
-  'pointerdown',
-  e => {
-    e.preventDefault();
-    interact();
+/* МОБИЛЬНЫЙ ДЖОЙСТИК */
+const joystick=$('joystick'),stick=$('stick');
+let joyX=0,joyY=0,joyPointer=null;
+joystick.addEventListener('pointerdown',e=>{
+ joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveStick(e);
+});
+joystick.addEventListener('pointermove',e=>{
+ if(e.pointerId===joyPointer)moveStick(e);
+});
+function moveStick(e){
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
+ const len=Math.hypot(x,y),max=38;
+ if(len>max){x=x/len*max;y=y/len*max;}
+ joyX=x/max;joyY=y/max;
+ stick.style.transform=`translate(${x}px,${y}px)`;
+}
+function resetStick(){
+ joyX=0;joyY=0;joyPointer=null;stick.style.transform='translate(0,0)';
+}
+joystick.addEventListener('pointerup',resetStick);
+joystick.addEventListener('pointercancel',resetStick);
+$('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});
+
+/* КАМЕРА */
+let yaw=0,dragging=false,lastX=0,cameraDragging=false;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button===0){
+  dragging=true;lastX=e.clientX;
+ }
+});
+addEventListener('pointerup',()=>dragging=false);
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ yaw-=(e.clientX-lastX)*.006;lastX=e.clientX;
+});
+const cameraTouch=$('cameraTouch');
+cameraTouch.addEventListener('pointerdown',e=>{
+ cameraDragging=true;lastX=e.clientX;cameraTouch.setPointerCapture(e.pointerId);
+});
+cameraTouch.addEventListener('pointermove',e=>{
+ if(!cameraDragging)return;
+ yaw-=(e.clientX-lastX)*.008;lastX=e.clientX;
+});
+cameraTouch.addEventListener('pointerup',()=>cameraDragging=false);
+cameraTouch.addEventListener('pointercancel',()=>cameraDragging=false);
+
+/* АНИМАЦИЯ */
+const clock=new THREE.Clock();
+const cameraTarget=new THREE.Vector3();
+const moveDirection=new THREE.Vector3();
+const rightDirection=new THREE.Vector3();
+const offset=new THREE.Vector3();
+let walkTime=0;
+
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=Math.min(clock.getDelta(),.04);
+ const t=clock.elapsedTime;
+
+ const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY;
+ const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;
+
+ moveDirection.set(Math.sin(yaw),0,-Math.cos(yaw));
+ rightDirection.set(Math.cos(yaw),0,Math.sin(yaw));
+ const move=moveDirection.clone().multiplyScalar(forward).add(rightDirection.clone().multiplyScalar(side));
+
+ if(move.length()>.08){
+  move.normalize();
+  const speed=state.speed?8.2:5.2;
+  player.position.addScaledVector(move,speed*delta);
+  player.rotation.y=Math.atan2(-move.x,-move.z);
+  walkTime+=delta*10;
+  player.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(walkTime+i*Math.PI)*.55);
+  player.userData.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(walkTime+i*Math.PI)*.35);
+ }else{
+  player.userData.legs.forEach(leg=>leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,delta));
+  player.userData.arms.forEach(arm=>arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,delta));
+ }
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-72,72);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-72,72);
+
+ // Камера от третьего лица
+ cameraTarget.set(player.position.x,1.3,player.position.z);
+ offset.set(Math.sin(yaw)*8,5.2,Math.cos(yaw)*8);
+ camera.position.lerp(cameraTarget.clone().add(offset),1-Math.pow(.001,delta));
+ camera.lookAt(cameraTarget);
+
+ // Жители слегка перемещаются и поворачиваются
+ villagers.forEach((v,i)=>{
+  v.position.y=Math.sin(t*1.5+v.userData.phase)*.025;
+  v.rotation.y+=Math.sin(t*.5+v.userData.phase)*delta*.08;
+ });
+
+ // Травы покачиваются
+ herbs.forEach(h=>{
+  if(!h.userData.taken){
+   h.rotation.y+=delta*.45;
+   h.position.y=.04+Math.sin(t*2+h.userData.phase)*.045;
   }
-);
+ });
 
-/* =========================
-   КАМЕРА
-========================= */
+ // Кипение котла
+ liquid.scale.setScalar(1+Math.sin(t*3)*.035);
+ liquid.material.emissiveIntensity=.6+Math.sin(t*2)*.2;
 
-let yaw = 0;
-let dragging = false;
-let lastX = 0;
-let lastY = 0;
+ // Подсказка взаимодействия
+ const near=nearestObject();
+ const prompt=$('prompt');
+ if(near){
+  prompt.style.display='block';
+  let label=near.userData.name||'Объект';
+  if(herbs.includes(near))label='Собрать целебную траву';
+  else if(near===workbench)label='Обработать травы';
+  else if(near===cauldron)label='Сварить зелье';
+  else if(villagers.includes(near))label='Продать зелье жителю';
+  prompt.textContent=label+' · '+(innerWidth<700?'ДЕЙСТВИЕ':'E');
+ }else prompt.style.display='none';
 
-renderer.domElement.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') {
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-  }
-});
-
-addEventListener('pointerup', () => {
-  dragging = false;
-});
-
-renderer.domElement.addEventListener('pointermove', e => {
-  if (!dragging) return;
-
-  yaw -= (e.clientX - lastX) * .006;
-
-  lastX = e.clientX;
-  lastY = e.clientY;
-});
-
-let cameraDragging = false;
-const cameraTouch = document.getElementById('cameraTouch');
-
-cameraTouch.addEventListener('pointerdown', e => {
-  cameraDragging = true;
-  lastX = e.clientX;
-  cameraTouch.setPointerCapture(e.pointerId);
-});
-
-cameraTouch.addEventListener('pointermove', e => {
-  if (!cameraDragging) return;
-
-  yaw -= (e.clientX - lastX) * .008;
-  lastX = e.clientX;
-});
-
-cameraTouch.addEventListener('pointerup', () => {
-  cameraDragging = false;
-});
-
-cameraTouch.addEventListener('pointercancel', () => {
-  cameraDragging = false;
-});
-
-/* =========================
-   ИГРОВОЙ ЦИКЛ
-========================= */
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  const forward =
-    (keys.w || keys.arrowup ? 1 : 0) -
-    (keys.s || keys.arrowdown ? 1 : 0) -
-    joyY;
-
-  const side =
-    (keys.d || keys.arrowright ? 1 : 0) -
-    (keys.a || keys.arrowleft ? 1 : 0) +
-    joyX;
-
-  const direction = new THREE.Vector3(
-    Math.sin(yaw),
-    0,
-    -Math.cos(yaw)
-  );
-
-  const right = new THREE.Vector3(
-    Math.cos(yaw),
-    0,
-    Math.sin(yaw)
-  );
-
-  const move = direction.multiplyScalar(forward)
-    .add(right.multiplyScalar(side));
-
-  if (move.length() > 0.05) {
-    move.normalize();
-
-    player.position.addScaledVector(move, .105);
-
-    player.rotation.y = Math.atan2(
-      -move.x,
-      -move.z
-    );
-  }
-
-  player.position.x = THREE.MathUtils.clamp(
-    player.position.x, -18, 18
-  );
-
-  player.position.z = THREE.MathUtils.clamp(
-    player.position.z, -18, 18
-  );
-
-  const target = new THREE.Vector3(
-    player.position.x,
-    1,
-    player.position.z
-  );
-
-  const offset = new THREE.Vector3(
-    Math.sin(yaw) * 8,
-    5,
-    Math.cos(yaw) * 8
-  );
-
-  camera.position.lerp(
-    target.clone().add(offset),
-    .1
-  );
-
-  camera.lookAt(target);
-
-  // Лёгкая анимация трав
-  herbs.forEach(h => {
-    if (!h.userData.taken) {
-      h.rotation.y += .008;
-    }
-  });
-
-  renderer.render(scene, camera);
+ renderer.render(scene,camera);
 }
 
-/* =========================
-   ИЗМЕНЕНИЕ РАЗМЕРА ЭКРАНА
-========================= */
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(innerWidth, innerHeight);
+/* РАЗМЕР ОКНА */
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
 });
 
 updateUI();
-toast('Добро пожаловать в деревню, доктор!');
+toast('Добро пожаловать в большую деревню, доктор!');
 animate();
-
 </script>
 </body>
 </html>
