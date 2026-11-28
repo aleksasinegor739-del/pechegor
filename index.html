@@ -1,53 +1,948 @@
-import random
 
-health = 10
-coins = 20
-wood = 5
-dirt = 0
-stone = 0
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Чумной доктор</title>
 
-print("⛏️ Добро пожаловать в Копатель Онлайн!")
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-while health > 0:
-    print("\nЧто ты хочешь сделать?")
-    print("1 — Копать землю")
-    print("2 — Рубить дерево")
-    print("3 — Построить дом")
-    print("4 — Посмотреть инвентарь")
-    print("0 — Выйти")
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #18251d;
+  color: #fff0d3;
+  touch-action: none;
+}
 
-    choice = input("> ")
+#game {
+  position: fixed;
+  inset: 0;
+}
 
-    if choice == "1":
-        found = random.randint(1, 4)
-        dirt += found
-        coins += random.randint(0, 2)
-        print(f"⛏️ Ты выкопал {found} блоков земли!")
+canvas {
+  display: block;
+}
 
-    elif choice == "2":
-        found = random.randint(1, 3)
-        wood += found
-        print(f"🪓 Ты получил {found} дерева!")
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  padding: 12px;
+}
 
-    elif choice == "3":
-        if wood >= 10 and dirt >= 5:
-            wood -= 10
-            dirt -= 5
-            print("🏠 Ты построил дом! Поздравляем!")
-        else:
-            print("❌ Недостаточно ресурсов для строительства дома.")
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
 
-    elif choice == "4":
-        print("\n🎒 Инвентарь:")
-        print(f"❤️ Здоровье: {health}/10")
-        print(f"🪙 Монеты: {coins}")
-        print(f"🪵 Дерево: {wood}")
-        print(f"🟫 Земля: {dirt}")
-        print(f"🪨 Камень: {stone}")
+.panel {
+  background: #17241de8;
+  border: 1px solid #72805c;
+  border-radius: 12px;
+  padding: 10px;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
 
-    elif choice == "0":
-        print("👋 Спасибо за игру!")
-        break
+.title {
+  color: #e9c47d;
+  font-weight: bold;
+  font-size: 19px;
+}
 
-    else:
-        print("❓ Неизвестная команда!")
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.stats b {
+  color: #f3cb77;
+}
+
+.bottom {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  max-width: 310px;
+}
+
+button {
+  background: #65794b;
+  color: white;
+  border: 1px solid #b9c68a;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+button:disabled {
+  opacity: .4;
+}
+
+#mobileControls {
+  display: none;
+  pointer-events: none;
+}
+
+#joystick {
+  position: fixed;
+  left: 24px;
+  bottom: 28px;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: #ffffff25;
+  border: 2px solid #ffffff70;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#stick {
+  position: absolute;
+  left: 36px;
+  top: 36px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #e6d3a6;
+  box-shadow: 0 2px 10px #0008;
+}
+
+#interact {
+  position: fixed;
+  right: 24px;
+  bottom: 40px;
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  font-size: 15px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#cameraTouch {
+  position: fixed;
+  right: 0;
+  top: 100px;
+  width: 45%;
+  height: 45%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#toast {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17241df2;
+  padding: 12px 20px;
+  border: 1px solid #d4bd7b;
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  text-align: center;
+  z-index: 5;
+}
+
+#toast.show {
+  opacity: 1;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+  #mobileControls {
+    display: block;
+  }
+
+  .bottom {
+    bottom: 165px;
+    left: 10px;
+    max-width: 230px;
+  }
+
+  .stats {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .top {
+    align-items: flex-start;
+  }
+
+  .panel {
+    padding: 8px;
+  }
+
+  .desktopHint {
+    display: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div class="hud">
+
+  <div class="top">
+    <div class="panel">
+      <div class="title">🐦‍⬛ Чумной доктор</div>
+      <small>Алхимия деревни</small>
+    </div>
+
+    <div class="panel stats">
+      <span>🪙 <b id="coins">0</b></span>
+      <span>🌿 <b id="herbs">0</b></span>
+      <span>🎨 <b id="processed">0</b></span>
+      <span>🧪 <b id="potions">0</b></span>
+    </div>
+  </div>
+
+  <div class="panel bottom">
+    <b id="task">Задание</b>
+    <div id="description">
+      Собери травы в лесу!
+    </div>
+
+    <button id="helperButton">
+      Купить помощника — 30 🪙
+    </button>
+
+    <button id="autoButton">
+      Автосбор — 60 🪙
+    </button>
+
+    <div class="desktopHint">
+      WASD — движение · E — действие
+      <br>Мышь — камера
+    </div>
+  </div>
+</div>
+
+<div id="mobileControls">
+  <div id="joystick">
+    <div id="stick"></div>
+  </div>
+
+  <button id="interact">ДЕЙСТВИЕ</button>
+  <div id="cameraTouch"></div>
+</div>
+
+<div id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+/* =========================
+   ОСНОВА ИГРЫ
+========================= */
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x89977d);
+scene.fog = new THREE.Fog(0x89977d, 25, 65);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  innerWidth / innerHeight,
+  0.1,
+  100
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+
+document.querySelector('#game').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(
+  0xe9edcc,
+  0x35402d,
+  2
+));
+
+const sun = new THREE.DirectionalLight(0xffe6b5, 2.2);
+sun.position.set(-10, 20, 10);
+sun.castShadow = true;
+scene.add(sun);
+
+/* =========================
+   МАТЕРИАЛЫ
+========================= */
+
+function material(color) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.9
+  });
+}
+
+function cube(x, y, z, sx, sy, sz, color) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(sx, sy, sz),
+    material(color)
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+
+  return mesh;
+}
+
+/* =========================
+   ЗЕМЛЯ И ДЕРЕВНЯ
+========================= */
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  material(0x536d49)
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function createTree(x, z) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(.2, .3, 1.5, 8),
+    material(0x58432d)
+  );
+
+  trunk.position.set(x, .75, z);
+  scene.add(trunk);
+
+  const leaves = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.15, 1),
+    material(0x304c34)
+  );
+
+  leaves.position.set(x, 2, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
+function createHouse(x, z) {
+  cube(x, 1, z, 3.5, 2, 3, 0x927453);
+
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(2.8, 1.8, 4),
+    material(0x49382f)
+  );
+
+  roof.position.set(x, 2.9, z);
+  roof.rotation.y = Math.PI / 4;
+  scene.add(roof);
+}
+
+createHouse(-8, -5);
+createHouse(8, -6);
+createHouse(9, 6);
+createHouse(-9, 7);
+
+for (let i = 0; i < 35; i++) {
+  const a = i * 2.4;
+  createTree(
+    Math.cos(a) * (13 + i % 4),
+    Math.sin(a) * (13 + i % 4)
+  );
+}
+
+/* =========================
+   ИГРОК
+========================= */
+
+const player = new THREE.Group();
+scene.add(player);
+
+const cloak = new THREE.Mesh(
+  new THREE.ConeGeometry(.65, 1.5, 8),
+  material(0x202925)
+);
+
+cloak.position.y = .8;
+player.add(cloak);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(.38, 16, 12),
+  material(0x343b35)
+);
+
+head.position.y = 1.7;
+player.add(head);
+
+const beak = new THREE.Mesh(
+  new THREE.ConeGeometry(.16, .7, 8),
+  material(0xb39a65)
+);
+
+beak.rotation.x = -Math.PI / 2;
+beak.position.set(0, 1.65, -.48);
+player.add(beak);
+
+const hat = new THREE.Mesh(
+  new THREE.CylinderGeometry(.7, .7, .09, 16),
+  material(0x111714)
+);
+
+hat.position.y = 2.08;
+player.add(hat);
+
+player.position.set(0, 0, 5);
+
+/* =========================
+   РАБОЧИЕ СТАНЦИИ
+========================= */
+
+function station(x, z, color, name) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  scene.add(group);
+
+  const table = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 1, 1.4),
+    material(color)
+  );
+
+  table.position.y = .5;
+  group.add(table);
+
+  const top = new THREE.Mesh(
+    new THREE.BoxGeometry(2.2, .12, 1.5),
+    material(0x4c3929)
+  );
+
+  top.position.y = 1.08;
+  group.add(top);
+
+  group.userData.name = name;
+  return group;
+}
+
+const workbench = station(
+  -4, 1, 0x856344, 'Стол обработки'
+);
+
+const cauldron = new THREE.Group();
+cauldron.position.set(0, 0, -3);
+scene.add(cauldron);
+
+const pot = new THREE.Mesh(
+  new THREE.CylinderGeometry(.8, .6, 1, 16),
+  material(0x333b37)
+);
+
+pot.position.y = .65;
+cauldron.add(pot);
+
+const liquid = new THREE.Mesh(
+  new THREE.CircleGeometry(.65, 24),
+  new THREE.MeshStandardMaterial({
+    color: 0x78ae50,
+    emissive: 0x23451a
+  })
+);
+
+liquid.rotation.x = -Math.PI / 2;
+liquid.position.y = 1.16;
+cauldron.add(liquid);
+
+cauldron.userData.name = 'Котёл';
+
+/* =========================
+   ТРАВЫ
+========================= */
+
+const herbs = [];
+
+function createHerb(x, z) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+
+  for (let i = 0; i < 3; i++) {
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(.18, 8, 8),
+      material(0x91bb62)
+    );
+
+    leaf.scale.set(.7, 1.4, .4);
+    leaf.position.set((i - 1) * .2, .35, 0);
+    group.add(leaf);
+  }
+
+  group.userData.name = 'Целебная трава';
+  group.userData.taken = false;
+
+  scene.add(group);
+  herbs.push(group);
+}
+
+for (let i = 0; i < 16; i++) {
+  const a = i * 2.4;
+
+  createHerb(
+    Math.cos(a) * 7 - 1,
+    Math.sin(a) * 7 + 1
+  );
+}
+
+/* =========================
+   ЖИТЕЛИ
+========================= */
+
+const villagers = [];
+
+function createVillager(x, z) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(.35, .43, 1.1, 10),
+    material(0x997257)
+  );
+
+  body.position.y = .75;
+  group.add(body);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(.28, 12, 12),
+    material(0xd5b18c)
+  );
+
+  head.position.y = 1.48;
+  group.add(head);
+
+  group.userData.name = 'Житель деревни';
+
+  scene.add(group);
+  villagers.push(group);
+}
+
+createVillager(5, 1);
+createVillager(7, 3);
+createVillager(4, 5);
+
+/* =========================
+   ЭКОНОМИКА
+========================= */
+
+const state = {
+  coins: 0,
+  herbs: 0,
+  processed: 0,
+  potions: 0,
+  helper: false,
+  auto: false
+};
+
+function updateUI() {
+  for (const key of [
+    'coins',
+    'herbs',
+    'processed',
+    'potions'
+  ]) {
+    document.getElementById(key).textContent = state[key];
+  }
+
+  document.getElementById('helperButton').disabled =
+    state.coins < 30 || state.helper;
+
+  document.getElementById('autoButton').disabled =
+    state.coins < 60 || state.auto;
+
+  document.getElementById('description').textContent =
+    'Собери травы, обработай их, приготовь зелья и продай жителям.';
+}
+
+let toastTimer;
+
+function toast(message) {
+  const el = document.getElementById('toast');
+
+  el.textContent = message;
+  el.classList.add('show');
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 1800);
+}
+
+/* =========================
+   ВЗАИМОДЕЙСТВИЕ
+========================= */
+
+function distance(a, b) {
+  return a.position.distanceTo(b.position);
+}
+
+function nearestObject() {
+  const objects = [
+    ...herbs.filter(h => !h.userData.taken),
+    workbench,
+    cauldron,
+    ...villagers
+  ];
+
+  objects.sort(
+    (a, b) => distance(player, a) - distance(player, b)
+  );
+
+  return objects[0] &&
+    distance(player, objects[0]) < 2.7
+    ? objects[0]
+    : null;
+}
+
+function interact() {
+  const object = nearestObject();
+
+  if (!object) {
+    toast('Подойди ближе к объекту!');
+    return;
+  }
+
+  if (herbs.includes(object)) {
+    object.userData.taken = true;
+    object.visible = false;
+    state.herbs++;
+
+    toast('+1 целебная трава 🌿');
+  }
+
+  else if (object === workbench) {
+    if (state.herbs > 0) {
+      state.herbs--;
+      state.processed++;
+
+      toast('Трава обработана! 🎨');
+    } else {
+      toast('Нужны целебные травы!');
+    }
+  }
+
+  else if (object === cauldron) {
+    if (state.processed > 0) {
+      state.processed--;
+      state.potions++;
+
+      toast('Зелье готово! 🧪');
+    } else {
+      toast('Сначала обработай траву!');
+    }
+  }
+
+  else if (villagers.includes(object)) {
+    if (state.potions > 0) {
+      state.potions--;
+      state.coins += 15;
+
+      toast('Продано! +15 монет 🪙');
+    } else {
+      toast('Житель ждёт лечебное зелье!');
+    }
+  }
+
+  updateUI();
+}
+
+/* =========================
+   УЛУЧШЕНИЯ
+========================= */
+
+document.getElementById('helperButton').onclick = () => {
+  if (state.coins >= 30 && !state.helper) {
+    state.coins -= 30;
+    state.helper = true;
+
+    toast('Помощник нанят!');
+
+    updateUI();
+  }
+};
+
+document.getElementById('autoButton').onclick = () => {
+  if (state.coins >= 60 && !state.auto) {
+    state.coins -= 60;
+    state.auto = true;
+
+    toast('Автоматический сбор включён!');
+
+    updateUI();
+  }
+};
+
+setInterval(() => {
+  if (state.helper) state.herbs += 1;
+  if (state.auto) state.herbs += 1;
+
+  updateUI();
+}, 5000);
+
+/* =========================
+   УПРАВЛЕНИЕ ПК
+========================= */
+
+const keys = {};
+
+addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === 'e') {
+    interact();
+  }
+});
+
+addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+/* =========================
+   МОБИЛЬНЫЙ ДЖОЙСТИК
+========================= */
+
+const joystick = document.getElementById('joystick');
+const stick = document.getElementById('stick');
+
+let joyX = 0;
+let joyY = 0;
+let joyPointer = null;
+
+joystick.addEventListener('pointerdown', e => {
+  joyPointer = e.pointerId;
+  joystick.setPointerCapture(e.pointerId);
+  moveStick(e);
+});
+
+joystick.addEventListener('pointermove', e => {
+  if (e.pointerId === joyPointer) {
+    moveStick(e);
+  }
+});
+
+function moveStick(e) {
+  const rect = joystick.getBoundingClientRect();
+
+  let x = e.clientX - rect.left - 62.5;
+  let y = e.clientY - rect.top - 62.5;
+
+  const length = Math.sqrt(x*x + y*y);
+  const max = 38;
+
+  if (length > max) {
+    x = x / length * max;
+    y = y / length * max;
+  }
+
+  joyX = x / max;
+  joyY = y / max;
+
+  stick.style.transform =
+    `translate(${x}px, ${y}px)`;
+}
+
+function resetStick() {
+  joyX = 0;
+  joyY = 0;
+  joyPointer = null;
+  stick.style.transform = 'translate(0,0)';
+}
+
+joystick.addEventListener('pointerup', resetStick);
+joystick.addEventListener('pointercancel', resetStick);
+
+document.getElementById('interact').addEventListener(
+  'pointerdown',
+  e => {
+    e.preventDefault();
+    interact();
+  }
+);
+
+/* =========================
+   КАМЕРА
+========================= */
+
+let yaw = 0;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  }
+});
+
+addEventListener('pointerup', () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!dragging) return;
+
+  yaw -= (e.clientX - lastX) * .006;
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+let cameraDragging = false;
+const cameraTouch = document.getElementById('cameraTouch');
+
+cameraTouch.addEventListener('pointerdown', e => {
+  cameraDragging = true;
+  lastX = e.clientX;
+  cameraTouch.setPointerCapture(e.pointerId);
+});
+
+cameraTouch.addEventListener('pointermove', e => {
+  if (!cameraDragging) return;
+
+  yaw -= (e.clientX - lastX) * .008;
+  lastX = e.clientX;
+});
+
+cameraTouch.addEventListener('pointerup', () => {
+  cameraDragging = false;
+});
+
+cameraTouch.addEventListener('pointercancel', () => {
+  cameraDragging = false;
+});
+
+/* =========================
+   ИГРОВОЙ ЦИКЛ
+========================= */
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const forward =
+    (keys.w || keys.arrowup ? 1 : 0) -
+    (keys.s || keys.arrowdown ? 1 : 0) -
+    joyY;
+
+  const side =
+    (keys.d || keys.arrowright ? 1 : 0) -
+    (keys.a || keys.arrowleft ? 1 : 0) +
+    joyX;
+
+  const direction = new THREE.Vector3(
+    Math.sin(yaw),
+    0,
+    -Math.cos(yaw)
+  );
+
+  const right = new THREE.Vector3(
+    Math.cos(yaw),
+    0,
+    Math.sin(yaw)
+  );
+
+  const move = direction.multiplyScalar(forward)
+    .add(right.multiplyScalar(side));
+
+  if (move.length() > 0.05) {
+    move.normalize();
+
+    player.position.addScaledVector(move, .105);
+
+    player.rotation.y = Math.atan2(
+      -move.x,
+      -move.z
+    );
+  }
+
+  player.position.x = THREE.MathUtils.clamp(
+    player.position.x, -18, 18
+  );
+
+  player.position.z = THREE.MathUtils.clamp(
+    player.position.z, -18, 18
+  );
+
+  const target = new THREE.Vector3(
+    player.position.x,
+    1,
+    player.position.z
+  );
+
+  const offset = new THREE.Vector3(
+    Math.sin(yaw) * 8,
+    5,
+    Math.cos(yaw) * 8
+  );
+
+  camera.position.lerp(
+    target.clone().add(offset),
+    .1
+  );
+
+  camera.lookAt(target);
+
+  // Лёгкая анимация трав
+  herbs.forEach(h => {
+    if (!h.userData.taken) {
+      h.rotation.y += .008;
+    }
+  });
+
+  renderer.render(scene, camera);
+}
+
+/* =========================
+   ИЗМЕНЕНИЕ РАЗМЕРА ЭКРАНА
+========================= */
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+updateUI();
+toast('Добро пожаловать в деревню, доктор!');
+animate();
+
+</script>
+</body>
+</html>
