@@ -6,1016 +6,306 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4b47e5">
 <title>Перемена — школьный дневник</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-
 <style>
-:root {
- --bg:#eef1fb;
- --card:#fff;
- --fg:#181c33;
- --muted:#777d9d;
- --line:#dce0f0;
- --accent:#514ce5;
- --good:#28a879;
- --danger:#e55365;
- --radius:20px;
-}
-
-[data-theme="dark"] {
- --bg:#10121f;
- --card:#1b1e31;
- --fg:#eceefa;
- --muted:#9ba1c4;
- --line:#31354f;
- --accent:#918cff;
- --good:#48c99a;
- --danger:#ff7485;
-}
-
-* {box-sizing:border-box}
-
-body {
- margin:0;
- background:var(--bg);
- color:var(--fg);
- font:600 15px 'Nunito',sans-serif;
- padding:15px 15px 100px;
-}
-
-button,input,textarea,select {
- font:inherit;
- color:inherit;
-}
-
-button {
- cursor:pointer;
- border:1.5px solid var(--line);
- background:var(--card);
- border-radius:13px;
- padding:10px 14px;
-}
-
-button:active {transform:scale(.97)}
-
-input,textarea,select {
- width:100%;
- background:var(--bg);
- border:1.5px solid var(--line);
- border-radius:12px;
- padding:11px;
- outline:none;
-}
-
-input:focus,textarea:focus {
- border-color:var(--accent);
-}
-
-textarea {resize:vertical}
-
-.wrap {
- max-width:560px;
- margin:auto;
-}
-
-header {
- display:flex;
- align-items:center;
- gap:12px;
- margin:10px 0 20px;
-}
-
-h1 {
- font:800 22px 'Unbounded',sans-serif;
- margin:0;
- flex:1;
-}
-
-h2 {
- font:700 16px 'Unbounded',sans-serif;
- margin:22px 0 10px;
-}
-
-h3 {margin:0 0 8px}
-
-.muted {color:var(--muted);font-size:13px}
-
-.card {
- background:var(--card);
- border:1px solid var(--line);
- border-radius:var(--radius);
- padding:15px;
- margin-top:12px;
-}
-
-.grid {
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:12px;
-}
-
-.widget {
- border-radius:20px;
- padding:15px;
- min-width:0;
- background:var(--card);
- border:1px solid var(--line);
-}
-
-.widget.wide {grid-column:1/-1}
-
-.widget h3 {
- font-size:12px;
- color:var(--muted);
-}
-
-.big {
- font:800 25px 'Unbounded',sans-serif;
- overflow-wrap:anywhere;
-}
-
-.row {
- display:flex;
- gap:8px;
- align-items:center;
- flex-wrap:wrap;
-}
-
-.row button {flex:1}
-
-.main {
- background:var(--accent);
- color:white;
- border-color:var(--accent);
-}
-
-.danger {
- color:var(--danger);
-}
-
-.success {
- color:var(--good);
-}
-
-nav {
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- display:flex;
- justify-content:center;
- gap:5px;
- padding:9px 7px calc(9px + env(safe-area-inset-bottom));
- background:var(--card);
- border-top:1px solid var(--line);
- z-index:10;
-}
-
-nav button {
- flex:1;
- max-width:120px;
- border:0;
- background:transparent;
- color:var(--muted);
- font-size:12px;
- padding:9px 3px;
-}
-
-nav button.active {
- background:var(--accent);
- color:white;
-}
-
-.lesson {
- display:grid;
- grid-template-columns:25px 1fr 75px 35px;
- gap:6px;
- align-items:center;
- margin:9px 0;
-}
-
-.lesson input {
- padding:9px 7px;
- min-width:0;
-}
-
-.lesson button {padding:8px 4px}
-
-.homework {
- display:flex;
- align-items:center;
- gap:10px;
- padding:12px 0;
- border-bottom:1px solid var(--line);
-}
-
-.homework:last-child {border:0}
-
-.homework input[type=checkbox] {
- width:20px;
- height:20px;
- accent-color:var(--accent);
-}
-
-.done {
- text-decoration:line-through;
- opacity:.5;
-}
-
-.daybuttons {
- display:grid;
- grid-template-columns:repeat(6,1fr);
- gap:5px;
-}
-
-.daybuttons button {
- padding:9px 2px;
-}
-
-.daybuttons .active {
- background:var(--accent);
- color:white;
-}
-
-.badge {
- background:var(--bg);
- border-radius:9px;
- padding:5px 8px;
- font-size:12px;
-}
-
-footer {
- text-align:center;
- color:var(--muted);
- font-size:12px;
- margin:25px 0;
-}
-
+:root{--bg:#eef1fb;--card:#fff;--fg:#181c33;--muted:#777d9d;--line:#dce0f0;--accent:#514ce5;--good:#28a879;--danger:#e55365;--radius:20px}
+[data-theme="dark"]{--bg:#10121f;--card:#1b1e31;--fg:#eceefa;--muted:#9ba1c4;--line:#31354f;--accent:#918cff;--good:#48c99a;--danger:#ff7485}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:600 15px 'Nunito',sans-serif;padding:15px 15px 100px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:13px;padding:10px 14px}
+button:active{transform:scale(.97)}
+input,textarea,select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.wrap{max-width:560px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin:10px 0 20px}
+h1{font:800 22px 'Unbounded',sans-serif;margin:0;flex:1}
+h2{font:700 16px 'Unbounded',sans-serif;margin:22px 0 10px}
+h3{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.widget{border-radius:20px;padding:15px;min-width:0;background:var(--card);border:1px solid var(--line)}
+.widget.wide{grid-column:1/-1}
+.widget h3{font-size:12px;color:var(--muted)}
+.big{font:800 25px 'Unbounded',sans-serif;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{flex:1}
+.main{background:var(--accent);color:white;border-color:var(--accent)}
+.danger{color:var(--danger)}
+.success{color:var(--good)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:120px;border:0;background:transparent;color:var(--muted);font-size:12px;padding:9px 3px}
+nav button.active{background:var(--accent);color:white}
+.lesson{display:grid;grid-template-columns:25px 1fr 75px 35px;gap:6px;align-items:center;margin:9px 0}
+.lesson input{padding:9px 7px;min-width:0}
+.lesson button{padding:8px 4px}
+.homework{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.homework:last-child{border:0}
+.homework input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.done{text-decoration:line-through;opacity:.5}
+.daybuttons{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.daybuttons button{padding:9px 2px}
+.daybuttons .active{background:var(--accent);color:white}
+.badge{background:var(--bg);border-radius:9px;padding:5px 8px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:25px 0}
+a{color:var(--accent)}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
-<header>
- <h1>Перемена</h1>
- <button onclick="toggleTheme()" aria-label="Сменить тему">◐</button>
-</header>
-
+<header><h1>Перемена</h1><button onclick="toggleTheme()" aria-label="Сменить тему">◐</button></header>
 <div class="muted" id="date"></div>
-
 <main id="view"></main>
-
-<footer>
- Перемена · Твой школьный дневник
-</footer>
-
+<footer>Перемена · Твой школьный дневник</footer>
 </div>
-
 <nav id="nav"></nav>
-
-<input type="file" id="importFile" accept=".json" hidden>
-
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="importScheduleFile" accept=".txt,.csv,.json,text/plain,text/csv,application/json" hidden>
 <script>
 "use strict";
-
-/* =========================
-   ОСНОВНЫЕ ДАННЫЕ
-========================= */
-
-const DAYS = [
- "Понедельник",
- "Вторник",
- "Среда",
- "Четверг",
- "Пятница",
- "Суббота"
-];
-
-const SHORT = ["Пн","Вт","Ср","Чт","Пт","Сб"];
-
-const DEFAULT = {
+const DAYS=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const SHORT=["Пн","Вт","Ср","Чт","Пт","Сб"];
+const DEFAULT={
  theme:"light",
-
  schedule:[
   ["Математика","Русский язык","Английский","История","Физкультура"],
   ["Алгебра","Физика","Литература","География","Информатика"],
   ["Геометрия","Биология","Русский язык","Английский"],
   ["Физика","Химия","Алгебра","Обществознание","Физкультура"],
-  ["Литература","Английский","История","Геометрия"],
-  []
+  ["Литература","Английский","История","Геометрия"],[]
  ],
-
- rooms:[
-  ["21","14","32","18","Зал"],
-  ["21","27","14","11","30"],
-  ["21","25","14","32"],
-  ["27","26","21","18","Зал"],
-  ["14","32","18","21"],
-  []
- ],
-
- bells:[
-  ["08:30","09:15"],
-  ["09:25","10:10"],
-  ["10:25","11:10"],
-  ["11:30","12:15"],
-  ["12:25","13:10"],
-  ["13:20","14:05"],
-  ["14:15","15:00"],
-  ["15:10","15:55"]
- ],
-
- homework:[],
- notes:"",
- holiday:"2027-01-11"
+ rooms:[["21","14","32","18","Зал"],["21","27","14","11","30"],["21","25","14","32"],["27","26","21","18","Зал"],["14","32","18","21"],[]],
+ bells:[["08:30","09:15"],["09:25","10:10"],["10:25","11:10"],["11:30","12:15"],["12:25","13:10"],["13:20","14:05"],["14:15","15:00"],["15:10","15:55"]],
+ homework:[],notes:"",holiday:"2027-01-11"
 };
-
-let data = loadData();
-
-let tab = "home";
-let selectedDay = Math.min((new Date().getDay()+6)%7,5);
-
-const $ = id => document.getElementById(id);
-
-function loadData() {
- try {
-  const saved = JSON.parse(localStorage.getItem("peremena_v2"));
-
-  if(saved && Array.isArray(saved.schedule)
-     && Array.isArray(saved.bells)
-     && Array.isArray(saved.homework)) {
-
-   return {
-    ...structuredClone(DEFAULT),
-    ...saved
-   };
-  }
- } catch(e) {}
-
+let data=loadData(),tab="home",selectedDay=Math.min((new Date().getDay()+6)%7,5);
+const $=id=>document.getElementById(id);
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("peremena_v2"));
+  if(saved&&Array.isArray(saved.schedule)&&Array.isArray(saved.bells)&&Array.isArray(saved.homework))
+   return {...structuredClone(DEFAULT),...saved};
+ }catch(e){}
  return structuredClone(DEFAULT);
 }
-
-function save() {
- try {
-  localStorage.setItem("peremena_v2",JSON.stringify(data));
- } catch(e) {
-  alert("Не удалось сохранить данные. Возможно, память браузера заполнена.");
- }
+function save(){
+ try{localStorage.setItem("peremena_v2",JSON.stringify(data))}
+ catch(e){alert("Не удалось сохранить данные. Возможно, память браузера заполнена.")}
 }
-
-function toggleTheme() {
- data.theme = data.theme === "dark" ? "light" : "dark";
- applyTheme();
- save();
-}
-
-function applyTheme() {
- document.documentElement.dataset.theme = data.theme;
-}
-
-function el(tag,attrs={},...children) {
- const node = document.createElement(tag);
-
+function toggleTheme(){data.theme=data.theme==="dark"?"light":"dark";applyTheme();save()}
+function applyTheme(){document.documentElement.dataset.theme=data.theme}
+function el(tag,attrs={},...children){
+ const node=document.createElement(tag);
  Object.entries(attrs).forEach(([key,value])=>{
-  if(key.startsWith("on")) node[key]=value;
-  else if(key==="className") node.className=value;
-  else if(value!==null && value!==undefined)
-   node.setAttribute(key,value);
+  if(key.startsWith("on"))node[key]=value;
+  else if(key==="className")node.className=value;
+  else if(value!==null&&value!==undefined)node.setAttribute(key,value);
  });
-
  children.flat().forEach(child=>{
-  if(child!==null && child!==undefined)
-   node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  if(child!==null&&child!==undefined)
+   node.append(child instanceof Node?child:document.createTextNode(String(child)));
  });
-
  return node;
 }
-
-function button(text,action,cls="") {
- return el("button",{
-  type:"button",
-  className:cls,
-  onclick:action
- },text);
-}
-
-function heading(text) {
- return el("h2",{},text);
-}
-
-function getToday() {
- return (new Date().getDay()+6)%7;
-}
-
-function formatDate() {
- return new Date().toLocaleDateString("ru-RU",{
-  weekday:"long",
-  day:"numeric",
-  month:"long",
-  year:"numeric"
- });
-}
-
-/* =========================
-   РАСПИСАНИЕ И ЗВОНКИ
-========================= */
-
-function minutes(time) {
- const [h,m]=time.split(":").map(Number);
- return h*60+m;
-}
-
-function getCurrentLesson() {
- const d=getToday();
- const list=data.schedule[d]||[];
- const now=new Date();
- const current=now.getHours()*60+now.getMinutes();
-
- for(let i=0;i<list.length;i++) {
-  const bell=data.bells[i];
-  if(!bell) break;
-
-  if(current<minutes(bell[0])) {
-   return {
-    title:i===0?"До уроков":"Перемена",
-    sub:"Следующий урок: "+list[i],
-    index:-1
-   };
-  }
-
-  if(current<minutes(bell[1])) {
-   return {
-    title:list[i],
-    sub:"До звонка "+(minutes(bell[1])-current)+" мин.",
-    index:i
-   };
-  }
+function button(text,action,cls=""){return el("button",{type:"button",className:cls,onclick:action},text)}
+function heading(text){return el("h2",{},text)}
+function getToday(){return (new Date().getDay()+6)%7}
+function formatDate(){return new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function minutes(time){const [h,m]=time.split(":").map(Number);return h*60+m}
+function getCurrentLesson(){
+ const d=getToday(),list=data.schedule[d]||[],now=new Date(),current=now.getHours()*60+now.getMinutes();
+ for(let i=0;i<list.length;i++){
+  const bell=data.bells[i];if(!bell)break;
+  if(current<minutes(bell[0]))return {title:i===0?"До уроков":"Перемена",sub:"Следующий урок: "+list[i],index:-1};
+  if(current<minutes(bell[1]))return {title:list[i],sub:"До звонка "+(minutes(bell[1])-current)+" мин.",index:i};
  }
-
- return {
-  title:"Уроки закончились",
-  sub:"На сегодня всё!",
-  index:-1
- };
+ return {title:"Уроки закончились",sub:"На сегодня всё!",index:-1};
 }
-
-/* =========================
-   ГЛАВНАЯ
-========================= */
-
-function home() {
- const status=getCurrentLesson();
- const d=getToday();
-
- const lessons=data.schedule[d]||[];
-
- const widgets=el("div",{className:"grid"});
-
+function home(){
+ const status=getCurrentLesson(),d=getToday(),lessons=data.schedule[d]||[],widgets=el("div",{className:"grid"});
  widgets.append(
-  el("div",{className:"widget wide"},
-   el("h3",{},"СЕЙЧАС"),
-   el("div",{className:"big"},status.title),
-   el("p",{className:"muted"},status.sub)
-  ),
-
-  el("div",{className:"widget"},
-   el("h3",{},"УРОКОВ СЕГОДНЯ"),
-   el("div",{className:"big"},lessons.length)
-  ),
-
-  el("div",{className:"widget"},
-   el("h3",{},"ДО КАНИКУЛ"),
-   el("div",{className:"big"},holidayDays())
-  ),
-
-  el("div",{className:"widget wide"},
-   el("h3",{},"РАСПИСАНИЕ НА СЕГОДНЯ"),
-   ...lessons.map((lesson,i)=>
-    el("div",{className:"homework"},
-     el("span",{className:"badge"},i+1),
-     el("span",{},lesson),
-     el("span",{className:"muted"},data.bells[i]?.[0]||"")
-    )
-   )
-  ),
-
-  el("div",{className:"widget wide"},
-   el("h3",{},"ДОМАШНИЕ ЗАДАНИЯ"),
-   el("div",{},data.homework.filter(x=>!x.done).length+" невыполненных заданий"),
-   button("Открыть домашку",()=>navigate("homework"),"main")
-  )
+  el("div",{className:"widget wide"},el("h3",{},"СЕЙЧАС"),el("div",{className:"big"},status.title),el("p",{className:"muted"},status.sub)),
+  el("div",{className:"widget"},el("h3",{},"УРОКОВ СЕГОДНЯ"),el("div",{className:"big"},lessons.length)),
+  el("div",{className:"widget"},el("h3",{},"ДО КАНИКУЛ"),el("div",{className:"big"},holidayDays())),
+  el("div",{className:"widget wide"},el("h3",{},"РАСПИСАНИЕ НА СЕГОДНЯ"),
+   ...lessons.map((lesson,i)=>el("div",{className:"homework"},el("span",{className:"badge"},i+1),el("span",{},lesson),el("span",{className:"muted"},data.bells[i]?.[0]||"")))),
+  el("div",{className:"widget wide"},el("h3",{},"ДОМАШНИЕ ЗАДАНИЯ"),el("div",{},data.homework.filter(x=>!x.done).length+" невыполненных заданий"),button("Открыть домашку",()=>navigate("homework"),"main"))
  );
-
  return [widgets];
 }
-
-function holidayDays() {
- const now=new Date();
- now.setHours(0,0,0,0);
-
+function holidayDays(){
+ const now=new Date();now.setHours(0,0,0,0);
  const target=new Date(data.holiday+"T00:00:00");
-
- if(isNaN(target.getTime())) return "—";
-
+ if(isNaN(target.getTime()))return "—";
  const diff=Math.ceil((target-now)/86400000);
-
- return diff>0 ? diff+" дн." : diff===0 ? "Сегодня" : "—";
+ return diff>0?diff+" дн.":diff===0?"Сегодня":"—";
 }
-
-/* =========================
-   РЕДАКТОР РАСПИСАНИЯ
-========================= */
-
-function schedule() {
+function schedule(){
  const result=[];
-
- result.push(
-  el("div",{className:"card"},
-   el("b",{},"Моё расписание"),
-   el("p",{className:"muted"},
-    "Выбери день недели и отредактируй уроки."
-   ),
-   el("div",{className:"daybuttons"},
-    ...SHORT.map((day,i)=>
-     button(day,()=>{
-      selectedDay=i;
-      render();
-     },selectedDay===i?"active":"")
-    )
-   )
-  )
- );
-
+ result.push(el("div",{className:"card"},el("b",{},"Моё расписание"),el("p",{className:"muted"},"Выбери день недели и отредактируй уроки."),
+  el("div",{className:"daybuttons"},...SHORT.map((day,i)=>button(day,()=>{selectedDay=i;render()},selectedDay===i?"active":"")))));
  result.push(heading(DAYS[selectedDay]));
-
- const lessons=data.schedule[selectedDay]||[];
- const rooms=data.rooms[selectedDay]||[];
-
- const card=el("div",{className:"card"});
-
- if(!lessons.length) {
-  card.append(el("p",{className:"muted"},"Уроков пока нет."));
- }
-
+ const lessons=data.schedule[selectedDay]||[],rooms=data.rooms[selectedDay]||[],card=el("div",{className:"card"});
+ if(!lessons.length)card.append(el("p",{className:"muted"},"Уроков пока нет."));
  lessons.forEach((lesson,i)=>{
-  const name=el("input",{
-   value:lesson,
-   placeholder:"Название предмета",
-   "aria-label":"Предмет "+(i+1),
-   onchange:e=>{
-    data.schedule[selectedDay][i]=e.target.value;
-    save();
-   }
-  });
-
-  const room=el("input",{
-   value:rooms[i]||"",
-   placeholder:"Каб.",
-   "aria-label":"Кабинет "+(i+1),
-   onchange:e=>{
-    data.rooms[selectedDay][i]=e.target.value;
-    save();
-   }
-  });
-
-  card.append(
-   el("div",{className:"lesson"},
-    el("b",{},i+1),
-    name,
-    room,
-    button("×",()=>{
-     data.schedule[selectedDay].splice(i,1);
-     data.rooms[selectedDay].splice(i,1);
-     save();
-     render();
-    },"danger")
-   )
-  );
+  const name=el("input",{value:lesson,placeholder:"Название предмета","aria-label":"Предмет "+(i+1),onchange:e=>{data.schedule[selectedDay][i]=e.target.value;save()}});
+  const room=el("input",{value:rooms[i]||"",placeholder:"Каб.","aria-label":"Кабинет "+(i+1),onchange:e=>{data.rooms[selectedDay][i]=e.target.value;save()}});
+  card.append(el("div",{className:"lesson"},el("b",{},i+1),name,room,button("×",()=>{data.schedule[selectedDay].splice(i,1);data.rooms[selectedDay].splice(i,1);save();render()},"danger")));
  });
-
- card.append(
-  el("div",{className:"row"},
-   button("+ Добавить урок",()=>{
-    if(lessons.length>=data.bells.length) {
-     alert("Сначала добавь время для дополнительных звонков.");
-     return;
-    }
-    lessons.push("");
-    rooms.push("");
-    save();
-    render();
-   },"main"),
-
-   button("Очистить день",()=>{
-    if(confirm("Удалить все уроки за этот день?")) {
-     data.schedule[selectedDay]=[];
-     data.rooms[selectedDay]=[];
-     save();
-     render();
-    }
-   })
-  )
- );
-
- result.push(card);
-
- result.push(heading("Время звонков"));
-
+ card.append(el("div",{className:"row"},
+  button("+ Добавить урок",()=>{if(lessons.length>=data.bells.length){alert("Сначала добавь время для дополнительных звонков.");return}lessons.push("");rooms.push("");save();render()},"main"),
+  button("Очистить день",()=>{if(confirm("Удалить все уроки за этот день?")){data.schedule[selectedDay]=[];data.rooms[selectedDay]=[];save();render()}})
+ ));
+ result.push(card,heading("Время звонков"));
  const bellCard=el("div",{className:"card"});
-
- data.bells.forEach((bell,i)=>{
-  bellCard.append(
-   el("div",{className:"row",style:"margin:9px 0"},
-    el("b",{},"Урок "+(i+1)),
-    el("input",{
-     type:"time",
-     value:bell[0],
-     onchange:e=>{
-      bell[0]=e.target.value;
-      save();
-     }
-    }),
-    el("input",{
-     type:"time",
-     value:bell[1],
-     onchange:e=>{
-      bell[1]=e.target.value;
-      save();
-     }
-    })
-   )
-  );
- });
-
- result.push(bellCard);
-
- return result;
+ data.bells.forEach((bell,i)=>bellCard.append(el("div",{className:"row",style:"margin:9px 0"},el("b",{},"Урок "+(i+1)),
+  el("input",{type:"time",value:bell[0],"aria-label":"Начало урока "+(i+1),onchange:e=>{bell[0]=e.target.value;save()}}),
+  el("input",{type:"time",value:bell[1],"aria-label":"Конец урока "+(i+1),onchange:e=>{bell[1]=e.target.value;save()}})
+ )));
+ result.push(bellCard);return result;
 }
-
-/* =========================
-   ДОМАШНИЕ ЗАДАНИЯ
-========================= */
-
-function homework() {
- const result=[];
-
- result.push(
-  heading("Домашние задания"),
-  el("p",{className:"muted"},
-   "Добавляй задания и отмечай выполненные."
-  )
- );
-
- const card=el("div",{className:"card"});
-
- const subject=el("input",{
-  placeholder:"Предмет"
- });
-
- const task=el("textarea",{
-  placeholder:"Что нужно сделать?",
-  rows:3
- });
-
- const deadline=el("input",{
-  type:"date"
- });
-
- card.append(
-  subject,
-  task,
-  el("p",{className:"muted"},"Срок выполнения"),
-  deadline,
+function homework(){
+ const result=[heading("Домашние задания"),el("p",{className:"muted"},"Добавляй задания и отмечай выполненные.")];
+ const card=el("div",{className:"card"}),subject=el("input",{placeholder:"Предмет"}),task=el("textarea",{placeholder:"Что нужно сделать?",rows:3}),deadline=el("input",{type:"date"});
+ card.append(subject,task,el("p",{className:"muted"},"Срок выполнения"),deadline,
   button("Добавить задание",()=>{
-   if(!subject.value.trim()||!task.value.trim()) {
-    alert("Заполни предмет и задание.");
-    return;
-   }
-
-   data.homework.push({
-    id:Date.now()+Math.random(),
-    subject:subject.value.trim(),
-    task:task.value.trim(),
-    deadline:deadline.value,
-    done:false
-   });
-
-   save();
-   render();
-  },"main")
- );
-
+   if(!subject.value.trim()||!task.value.trim()){alert("Заполни предмет и задание.");return}
+   data.homework.push({id:Date.now()+Math.random(),subject:subject.value.trim(),task:task.value.trim(),deadline:deadline.value,done:false});
+   save();render();
+  },"main"));
  result.push(card);
-
  const list=el("div",{className:"card"});
-
- if(!data.homework.length) {
-  list.append(el("p",{className:"muted"},"Заданий пока нет."));
- }
-
+ if(!data.homework.length)list.append(el("p",{className:"muted"},"Заданий пока нет."));
  data.homework.forEach(item=>{
-  const checkbox=el("input",{
-   type:"checkbox",
-   checked:item.done,
-   onchange:e=>{
-    item.done=e.target.checked;
-    save();
-    render();
-   }
-  });
-
-  list.append(
-   el("div",{className:"homework"},
-    checkbox,
-    el("div",{style:"flex:1;min-width:0"},
-     el("b",{className:item.done?"done":""},item.subject),
-     el("p",{className:item.done?"done":""},item.task),
-     el("small",{className:"muted"},
-      item.deadline?"Срок: "+item.deadline:"Без срока"
-     )
-    ),
-    button("×",()=>{
-     if(confirm("Удалить задание?")) {
-      data.homework=data.homework.filter(x=>x.id!==item.id);
-      save();
-      render();
-     }
-    },"danger")
-   )
-  );
+  const checkbox=el("input",{type:"checkbox",checked:item.done,onchange:e=>{item.done=e.target.checked;save();render()}});
+  list.append(el("div",{className:"homework"},checkbox,
+   el("div",{style:"flex:1;min-width:0"},el("b",{className:item.done?"done":""},item.subject),el("p",{className:item.done?"done":""},item.task),el("small",{className:"muted"},item.deadline?"Срок: "+item.deadline:"Без срока")),
+   button("×",()=>{if(confirm("Удалить задание?")){data.homework=data.homework.filter(x=>x.id!==item.id);save();render()}},"danger")));
  });
-
- result.push(heading("Все задания"),list);
-
- return result;
+ result.push(heading("Все задания"),list);return result;
 }
-
-/* =========================
-   ИМПОРТ РАСПИСАНИЯ
-========================= */
-
-function importSchedule() {
- const result=[];
-
- result.push(
-  heading("Импорт расписания"),
-  el("div",{className:"card"},
-   el("b",{},"Вставить расписание текстом"),
-   el("p",{className:"muted"},
-    "Можно вставить скопированный текст расписания. Каждый день начинай с названия дня недели, а уроки записывай с новой строки."
-   )
-  )
- );
-
- const input=el("textarea",{
-  rows:10,
-  placeholder:
-  "Понедельник\nМатематика\nРусский язык\nИстория\n\nВторник\nФизика\nАлгебра"
- });
-
- result.push(
-  el("div",{className:"card"},
-   input,
-   button("Распознать расписание",()=>{
-    parseSchedule(input.value);
-   },"main")
-  )
- );
-
- result.push(
-  el("div",{className:"card"},
-   el("b",{},"МЭШ"),
-   el("p",{className:"muted"},
-    "Открой официальный электронный дневник МЭШ. Здесь можно использовать скопированное расписание для переноса в свой дневник."
-   ),
-   el("a",{
-    href:"https://school.mos.ru/",
-    target:"_blank",
-    rel:"noopener noreferrer",
-    style:"color:var(--accent);font-weight:900"
-   },"Открыть МЭШ ↗"),
-   el("p",{className:"muted"},
-    "Автоматическая авторизация и синхронизация с МЭШ пока не реализованы. Не вводи пароль МЭШ в это приложение."
-   )
-  )
- );
-
- return result;
-}
-
-function parseSchedule(text) {
- const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
-
- const mapping={
-  "понедельник":0,
-  "вторник":1,
-  "среда":2,
-  "четверг":3,
-  "пятница":4,
-  "суббота":5
- };
-
- let current=-1;
- let found=0;
-
- const newSchedule=Array.from({length:6},()=>[]);
- const newRooms=Array.from({length:6},()=>[]);
-
- lines.forEach(line=>{
-  const day=line.toLowerCase().replace(/[:.]/g,"");
-
-  if(mapping[day]!==undefined) {
-   current=mapping[day];
-   return;
-  }
-
-  if(current>=0 && newSchedule[current].length<8) {
-   const parts=line.split(/\s*[-–]\s*каб\.?\s*/i);
-   newSchedule[current].push(parts[0].replace(/^\d+[.)]\s*/,""));
-   newRooms[current].push(parts[1]||"");
-   found++;
-  }
- });
-
- if(!found) {
-  alert("Не удалось распознать расписание. Проверь названия дней.");
-  return;
- }
-
- if(!confirm("Найдено уроков: "+found+". Заменить старое расписание?")) return;
-
- data.schedule=newSchedule;
- data.rooms=newRooms;
-
- save();
- navigate("schedule");
-}
-
-/* =========================
-   НАСТРОЙКИ И РЕЗЕРВНАЯ КОПИЯ
-========================= */
-
-function settings() {
+function importSchedule(){
+ const input=el("textarea",{rows:10,placeholder:"Понедельник\nМатематика\nРусский язык\nИстория\n\nВторник\nФизика\nАлгебра"});
+ const fileInfo=el("p",{className:"muted",id:"scheduleFileInfo"},"Можно выбрать TXT, CSV или JSON-файл с расписанием.");
  return [
-  heading("Настройки"),
-
-  el("div",{className:"card"},
-   el("b",{},"Тема приложения"),
-   el("div",{className:"row"},
-    button("Светлая",()=>{
-     data.theme="light";
-     applyTheme();
-     save();
-    }),
-    button("Тёмная",()=>{
-     data.theme="dark";
-     applyTheme();
-     save();
-    })
-   )
-  ),
-
-  el("div",{className:"card"},
-   el("b",{},"Каникулы"),
-   el("p",{className:"muted"},"Дата начала каникул"),
-   el("input",{
-    type:"date",
-    value:data.holiday,
-    onchange:e=>{
-     data.holiday=e.target.value;
-     save();
-    }
-   })
-  ),
-
-  el("div",{className:"card"},
-   el("b",{},"Резервная копия"),
-   el("p",{className:"muted"},
-    "Сохрани дневник в файл или восстанови данные из резервной копии."
-   ),
-   button("Экспортировать дневник",exportData,"main"),
-   button("Импортировать дневник",()=>{
-    $("importFile").click();
-   })
-  ),
-
-  el("div",{className:"card"},
-   el("b",{},"Сброс данных"),
-   el("p",{className:"muted"},
-    "Внимание: удалятся расписание, домашние задания и настройки."
-   ),
-   button("Сбросить дневник",()=>{
-    if(confirm("Точно удалить все данные?")) {
-     data=structuredClone(DEFAULT);
-     save();
-     applyTheme();
-     render();
-    }
-   },"danger")
-  )
+  heading("Импорт расписания"),
+  el("div",{className:"card"},el("b",{},"Вставить расписание текстом"),
+   el("p",{className:"muted"},"Укажи день недели отдельной строкой, затем перечисли уроки. Подойдут также строки вида «Пн: Математика, История»."),
+   input,button("Распознать текст",()=>parseSchedule(input.value),"main")),
+  el("div",{className:"card"},el("b",{},"Загрузить файл"),
+   el("p",{className:"muted"},"Поддерживаются TXT, CSV и JSON. Для восстановления полной резервной копии используй импорт в разделе «Ещё»."),
+   button("Выбрать файл расписания",()=>$("importScheduleFile").click(),"main"),fileInfo),
+  el("div",{className:"card"},el("b",{},"МЭШ"),el("p",{className:"muted"},"Открой официальный электронный дневник МЭШ. Скопируй расписание и вставь его выше или сохрани в TXT/CSV. Автоматическая авторизация и синхронизация с МЭШ не реализованы. Не вводи пароль МЭШ в это приложение."),
+   el("a",{href:"https://school.mos.ru/",target:"_blank",rel:"noopener noreferrer"},"Открыть МЭШ ↗"))
  ];
 }
-
-function exportData() {
- const blob=new Blob(
-  [JSON.stringify(data,null,2)],
-  {type:"application/json"}
- );
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download="peremena-backup.json";
- a.click();
-
- URL.revokeObjectURL(url);
-}
-
-$("importFile").addEventListener("change",async e=>{
- const file=e.target.files[0];
- e.target.value="";
-
- if(!file) return;
-
- try {
-  const imported=JSON.parse(await file.text());
-
-  if(!Array.isArray(imported.schedule)||
-     !Array.isArray(imported.bells)||
-     !Array.isArray(imported.homework)) {
-   throw new Error("Неверный формат");
+function parseSchedule(rawText){
+ const mapping={"понедельник":0,"пн":0,"вторник":1,"вт":1,"среда":2,"ср":2,"четверг":3,"чт":3,"пятница":4,"пт":4,"суббота":5,"сб":5};
+ const newSchedule=Array.from({length:6},()=>[]),newRooms=Array.from({length:6},()=>[]);
+ let current=-1,found=0;
+ const lines=String(rawText).replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
+ for(const original of lines){
+  let line=original.replace(/^\uFEFF/,"").trim();
+  const dayMatch=line.match(/^(понедельник|вторник|среда|четверг|пятница|суббота|пн|вт|ср|чт|пт|сб)\s*[:;—-]?\s*(.*)$/i);
+  if(dayMatch){
+   const key=dayMatch[1].toLowerCase();
+   current=mapping[key];
+   line=dayMatch[2].trim();
+   if(!line)continue;
   }
-
-  if(!confirm("Заменить текущие данные данными из файла?")) return;
-
-  data={
-   ...structuredClone(DEFAULT),
-   ...imported
-  };
-
-  save();
-  applyTheme();
-  render();
-
-  alert("Дневник успешно восстановлен!");
- } catch(err) {
-  alert("Не удалось прочитать файл резервной копии.");
+  if(current<0){
+   const cells=line.split(/[;\t,]/).map(x=>x.trim()).filter(Boolean);
+   if(cells.length>=2 && mapping[cells[0].toLowerCase()]!==undefined){
+    current=mapping[cells[0].toLowerCase()];
+    cells.shift();line=cells.join(", ");
+   }else continue;
+  }
+  const items=line.split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+  for(const item of items){
+   if(newSchedule[current].length>=8)break;
+   const match=item.match(/^(?:\d+[.)]\s*)?(.+?)(?:\s*[-–]\s*(?:каб\.?\s*)?([A-Za-zА-Яа-я0-9-]+))?$/i);
+   if(!match)continue;
+   const subject=match[1].trim();
+   if(!subject)continue;
+   newSchedule[current].push(subject);
+   newRooms[current].push(match[2]||"");
+   found++;
+  }
  }
+ if(!found){alert("Не удалось распознать расписание. Используй названия дней недели (например, «Понедельник») и предметы с новой строки.");return false}
+ if(!confirm("Найдено уроков: "+found+". Заменить старое расписание?"))return false;
+ data.schedule=newSchedule;data.rooms=newRooms;save();navigate("schedule");
+ return true;
+}
+async function importScheduleFile(file){
+ if(!file)return;
+ try{
+  const content=await file.text();
+  if(file.name.toLowerCase().endsWith(".json")){
+   const parsed=JSON.parse(content);
+   if(parsed&&Array.isArray(parsed.schedule)&&Array.isArray(parsed.bells)&&Array.isArray(parsed.homework)){
+    if(!confirm("Файл содержит резервную копию дневника. Заменить все текущие данные?"))return;
+    data={...structuredClone(DEFAULT),...parsed};
+    save();applyTheme();render();alert("Резервная копия восстановлена.");return;
+   }
+   if(parsed&&Array.isArray(parsed.schedule)){
+    const schedule=Array.from({length:6},(_,i)=>Array.isArray(parsed.schedule[i])?parsed.schedule[i].map(x=>String(x)):[]);
+    if(!confirm("Заменить расписание данными из JSON-файла?"))return;
+    data.schedule=schedule;data.rooms=Array.from({length:6},(_,i)=>schedule[i].map(()=> ""));
+    save();navigate("schedule");alert("Расписание импортировано.");return;
+   }
+   throw new Error("Неизвестный JSON-формат");
+  }
+  parseSchedule(content);
+ }catch(err){
+  console.error(err);
+  alert("Не удалось прочитать файл. Проверь, что это текстовый TXT, CSV или корректный JSON-файл.");
+ }finally{
+  const picker=$("importScheduleFile");if(picker)picker.value="";
+ }
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="peremena-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function settings(){
+ return [
+  heading("Настройки"),
+  el("div",{className:"card"},el("b",{},"Тема приложения"),el("div",{className:"row"},
+   button("Светлая",()=>{data.theme="light";applyTheme();save()}),
+   button("Тёмная",()=>{data.theme="dark";applyTheme();save()}))),
+  el("div",{className:"card"},el("b",{},"Каникулы"),el("p",{className:"muted"},"Дата начала каникул"),
+   el("input",{type:"date",value:data.holiday,onchange:e=>{data.holiday=e.target.value;save()}})),
+  el("div",{className:"card"},el("b",{},"Резервная копия"),el("p",{className:"muted"},"Сохрани дневник в файл или восстанови данные из резервной копии."),
+   button("Экспортировать дневник",exportData,"main"),button("Импортировать дневник",()=>$("importFile").click())),
+  el("div",{className:"card"},el("b",{},"Сброс данных"),el("p",{className:"muted"},"Удалятся расписание, домашние задания и настройки."),
+   button("Сбросить дневник",()=>{if(confirm("Точно удалить все данные?")){data=structuredClone(DEFAULT);save();applyTheme();render()}},"danger"))
+ ];
+}
+$("importScheduleFile").addEventListener("change",e=>importScheduleFile(e.target.files[0]));
+$("importFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{
+  const imported=JSON.parse(await file.text());
+  if(!Array.isArray(imported.schedule)||!Array.isArray(imported.bells)||!Array.isArray(imported.homework))throw new Error("Неверный формат");
+  if(!confirm("Заменить текущие данные данными из файла?"))return;
+  data={...structuredClone(DEFAULT),...imported};save();applyTheme();render();alert("Дневник успешно восстановлен!");
+ }catch(err){alert("Не удалось прочитать файл резервной копии.")}
 });
-
-/* =========================
-   НАВИГАЦИЯ
-========================= */
-
-const TABS=[
- ["home","Главная"],
- ["schedule","Уроки"],
- ["homework","Домашка"],
- ["import","Импорт"],
- ["settings","Ещё"]
-];
-
-function navigate(name) {
- tab=name;
- render();
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function render() {
+const TABS=[["home","Главная"],["schedule","Уроки"],["homework","Домашка"],["import","Импорт"],["settings","Ещё"]];
+function navigate(name){tab=name;render();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){
  $("date").textContent=formatDate();
-
- const pages={
-  home,
-  schedule,
-  homework,
-  import:importSchedule,
-  settings
- };
-
+ const pages={home,schedule,homework,import:importSchedule,settings};
  $("view").replaceChildren(...pages[tab]());
-
- $("nav").replaceChildren(
-  ...TABS.map(([id,label])=>
-   button(label,()=>navigate(id),id===tab?"active":"")
-  )
- );
+ $("nav").replaceChildren(...TABS.map(([id,label])=>button(label,()=>navigate(id),id===tab?"active":"")));
 }
-
-/* =========================
-   ЗАПУСК
-========================= */
-
-applyTheme();
-render();
-
-setInterval(()=>{
- if(tab==="home") render();
-},30000);
-
+applyTheme();render();
+setInterval(()=>{if(tab==="home")render()},30000);
 </script>
 </body>
 </html>
